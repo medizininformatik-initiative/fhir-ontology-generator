@@ -1045,80 +1045,110 @@ class FlatteningLookupGenerator:
             ),
         )
 
-        # check if a Coding is defined and has any defined slices -> else col_el_sys + col_el_code
-        child_coding_element = profile.get_element_by_id(f"{element_id}.coding")
-        if child_coding_element is not None:
+        element = profile.get_element_by_id(element_id)
+        is_slicing_case = bool(
+            element and element.slicing and not is_polymorphic(element)
+        )
+        # add the defined required primitive children if element has no slicing
+        if is_slicing_case:
             list_of_children_slices = [
                 slice_def.id
-                for slice_def in get_available_slices(child_coding_element.id, profile)
-                if len(slice_def.type) > 0 and "Coding" in slice_def.type[0].code
+                for slice_def in get_available_slices(element_id, profile)
+                if slice_def
+                and slice_def.type
+                and len(slice_def.type) > 0
+                and "CodeableConcept" in slice_def.type[0].code
             ]
-            if len(list_of_children_slices) > 0:
-                _logger.debug(
-                    f"When flattening codeableConcept {element_id} \t found slices: {list_of_children_slices}"
-                )
 
-                # insert .coding flat element
-
-                flat_element.children = [f"{element_id}.coding"]
-                coding_base_flat_element = FlatteningLookupElement(
-                    parent=check_if_root(element_id, profile),
-                    view_definition=ViewDefinitionSnippet(
-                        for_each_or_null="coding", select=[]
-                    ),
-                )
-
-                clean_kwargs = {k: v for k, v in kwargs.items() if k != "type"}
-                lookup: Dict[str, FlatteningLookupElement] = {}
-                for child in list_of_children_slices:
-                    if el := self._flatten_element(
-                        element_id=child,
+            clean_kwargs = {k: v for k, v in kwargs.items() if k != "type"}
+            lookup = {element_id: flat_element}
+            for slice_id in list_of_children_slices:
+                lookup.update(
+                    self._flatten_element(
+                        element_id=slice_id,
                         profile=profile,
-                        codeable_concept_parent=f"{element_id}.coding",
+                        codeable_concept_parent=element_id,
+                        type="Coding",
                         **clean_kwargs,
-                    ):
-                        lookup.update(el)
-                        coding_base_flat_element.children.append(child)
-
-                lookup[f"{element_id}.coding"] = coding_base_flat_element
-
-                coding_base_flat_element.children = (
-                    self._drop_indistinguishable_siblings(
-                        coding_base_flat_element.children, lookup, profile
                     )
                 )
 
-                # prune .coding first, otherwise its mere existence keeps the CodeableConcept alive
-                lookup = prune_leafless_branches(f"{element_id}.coding", lookup)
-                lookup[element_id] = flat_element
+        else:
 
-                return prune_leafless_branches(element_id, lookup)
-            else:
-                _logger.warning(
-                    f"No slice has been found => defaulting to generic flattening "
-                    f"for coding: {child_coding_element.id if child_coding_element else ''}. "
-                    f"Make sure this is correct."
-                )
+            # check if a Coding is defined and has any defined slices -> else col_el_sys + col_el_code
+            child_coding_element = profile.get_element_by_id(f"{element_id}.coding")
+            if child_coding_element is not None:
+                list_of_children_slices = [
+                    slice_def.id
+                    for slice_def in get_available_slices(child_coding_element.id, profile)
+                    if len(slice_def.type) > 0 and "Coding" in slice_def.type[0].code
+                ]
+                if len(list_of_children_slices) > 0:
+                    _logger.debug(
+                        f"When flattening codeableConcept {element_id} \t found slices: {list_of_children_slices}"
+                    )
 
-        # second case when no child_coding_element is defined
-        flat_element.view_definition = ViewDefinitionSnippet(
-            for_each_or_null=f"{element_id.split('.')[-1]}", select=[]
-        )
+                    # insert .coding flat element
 
-        child = f"{element_id}.coding"
-        flat_element.children = [child]
+                    flat_element.children = [f"{element_id}.coding"]
+                    coding_base_flat_element = FlatteningLookupElement(
+                        parent=check_if_root(element_id, profile),
+                        view_definition=ViewDefinitionSnippet(
+                            for_each_or_null="coding", select=[]
+                        ),
+                    )
 
-        clean_kwargs = {k: v for k, v in kwargs.items() if k != "type"}
-        lookup = {element_id: flat_element}
-        lookup.update(
-            self._flatten_element(
-                element_id=child,
-                profile=profile,
-                codeable_concept_parent=element_id,
-                type="Coding",
-                **clean_kwargs,
+                    clean_kwargs = {k: v for k, v in kwargs.items() if k != "type"}
+                    lookup: Dict[str, FlatteningLookupElement] = {}
+                    for child in list_of_children_slices:
+                        if el := self._flatten_element(
+                            element_id=child,
+                            profile=profile,
+                            codeable_concept_parent=f"{element_id}.coding",
+                            **clean_kwargs,
+                        ):
+                            lookup.update(el)
+                            coding_base_flat_element.children.append(child)
+
+                    lookup[f"{element_id}.coding"] = coding_base_flat_element
+
+                    coding_base_flat_element.children = (
+                        self._drop_indistinguishable_siblings(
+                            coding_base_flat_element.children, lookup, profile
+                        )
+                    )
+
+                    # prune .coding first, otherwise its mere existence keeps the CodeableConcept alive
+                    lookup = prune_leafless_branches(f"{element_id}.coding", lookup)
+                    lookup[element_id] = flat_element
+
+                    return prune_leafless_branches(element_id, lookup)
+                else:
+                    _logger.warning(
+                        f"No slice has been found => defaulting to generic flattening "
+                        f"for coding: {child_coding_element.id if child_coding_element else ''}. "
+                        f"Make sure this is correct."
+                    )
+
+            # second case when no child_coding_element is defined
+            flat_element.view_definition = ViewDefinitionSnippet(
+                for_each_or_null=f"{element_id.split('.')[-1]}", select=[]
             )
-        )
+
+            child = f"{element_id}.coding"
+            flat_element.children = [child]
+
+            clean_kwargs = {k: v for k, v in kwargs.items() if k != "type"}
+            lookup = {element_id: flat_element}
+            lookup.update(
+                self._flatten_element(
+                    element_id=child,
+                    profile=profile,
+                    codeable_concept_parent=element_id,
+                    type="Coding",
+                    **clean_kwargs,
+                )
+            )
 
         return prune_leafless_branches(element_id, lookup)
 
