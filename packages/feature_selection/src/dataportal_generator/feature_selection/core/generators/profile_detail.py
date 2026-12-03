@@ -3,7 +3,7 @@ import re
 
 import cachetools
 from common.constants.fhir import FHIR_PRIMITIVES
-from dataportal_generator.common.exceptions.profile import MissingProfileError
+from dataportal_generator.common.error.profile import MissingProfileError
 from dataportal_generator.common.fhir.structure_definition import (
     get_parent_element,
     get_types_supported_by_element,

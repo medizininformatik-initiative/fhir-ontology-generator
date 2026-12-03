@@ -1,16 +1,17 @@
 import re
 from abc import ABC
-from logging import Logger
 from typing import Annotated, Any, Mapping
 
 import cachetools
 from dataportal_generator.common.fhir.package_manager import FhirPackageManager
-from dataportal_generator.common.log.functions import get_class_logger
+from dataportal_generator.common.log.functions import get_logger
 from dataportal_generator.common.model.fhir.pydantic import validate_partial_model
 from dataportal_generator.common.model.pydantic.mixins import CamelCase
 from fhir.resources.R4B.elementdefinition import ElementDefinition
 from fhir.resources.R4B.structuredefinition import StructureDefinition
 from pydantic import BaseModel, Field, field_validator
+
+_logger = get_logger(__name__)
 
 _POS_REGEX_IDENTIFIER = "?regex:"
 _ALIAS_MAP = {
@@ -52,10 +53,8 @@ def _matches_pattern(model: BaseModel, pattern: Mapping[str, Any]) -> bool:
             match val:
                 case list():
                     match = all(
-                        (
-                            any((_matches_pattern(y, x) for y in instance_val))
+                            any(_matches_pattern(y, x) for y in instance_val)
                             for x in val
-                        )
                     )
                 case dict():
                     match = _matches_pattern(instance_val, val)
@@ -146,8 +145,6 @@ class FieldConfig(BaseModel, ABC):
 
 
 class FieldsConfig(BaseModel):
-    __logger: Logger = get_class_logger("FieldsConfig")
-
     default: Annotated[FieldConfig, Field(default_factory=lambda: FieldConfig())]
     profiles: Annotated[Mapping[str, FieldConfig], Field(default_factory=dict)]
 
@@ -169,10 +166,10 @@ class FieldsConfig(BaseModel):
         try:
             profiles = [profile, *pm.dependencies_of(profile, latest_only=False)]
         except Exception as exc:
-            self.__logger.warning(
+            _logger.warning(
                 f"Failed to resolve profile hierarchy for profile '{profile.url}' => Cannot determine recommendation of element def '{elem_def.id}' via config",
             )
-            self.__logger.debug("Details:", exc_info=exc)
+            _logger.debug("Details:", exc_info=exc)
             return None
         profile_urls = [p.url for p in profiles]
         # Ensure order of the returned structure definitions starts at the most restrictive profile
@@ -197,10 +194,10 @@ class FieldsConfig(BaseModel):
         try:
             profiles = [profile, *pm.dependencies_of(profile, latest_only=False)]
         except Exception as exc:
-            self.__logger.warning(
+            _logger.warning(
                 f"Failed to resolve profile hierarchy for profile '{profile.url}' => Cannot determine if element represented by element def '{elem_def.id}' is required via config"
             )
-            self.__logger.debug("Details:", exc_info=exc)
+            _logger.debug("Details:", exc_info=exc)
             return None
         profile_urls = [p.url for p in profiles]
         # Ensure order of the returned structure definitions starts at the most restrictive profile
@@ -225,10 +222,10 @@ class FieldsConfig(BaseModel):
         try:
             profiles = [profile, *pm.dependencies_of(profile, latest_only=False)]
         except Exception as exc:
-            self.__logger.warning(
+            _logger.warning(
                 f"Failed to resolve profile hierarchy for profile '{profile.url}' => Cannot determine inclusion of element def '{elem_def.id}' via config"
             )
-            self.__logger.debug("Details:", exc_info=exc)
+            _logger.debug("Details:", exc_info=exc)
             return None
         profile_urls = [p.url for p in profiles]
         # Ensure order of the returned structure definitions starts at the most restrictive profile
