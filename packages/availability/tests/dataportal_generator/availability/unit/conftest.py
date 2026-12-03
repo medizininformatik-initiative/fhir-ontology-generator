@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from dataportal_generator.common.exceptions import NotFoundError
+from dataportal_generator.common.error import NotFoundError
 from dataportal_generator.common.model.fhir.idx_structure_definition import IdxStructureDefinition, index_struct_def
 from dataportal_generator.common.fhir.package_manager import FhirPackageManager
 
