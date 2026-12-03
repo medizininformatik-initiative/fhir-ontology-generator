@@ -8,14 +8,14 @@
     },
     "ghcr.io/devcontainers/features/node:2": {},
     "ghcr.io/devcontainers/features/dotnet:2": {
-      "version": "8.0",
-      "dotnetRuntimeVersions": ["8.0"],
-      "aspNetCoreRuntimeVersions": ["8.0"]
+      "version": "10.0",
+      "dotnetRuntimeVersions": ["10.0"],
+      "aspNetCoreRuntimeVersions": ["10.0"]
     }
   },
   "onCreateCommand": {
     "uv": "curl -LsSf https://astral.sh/uv/install.sh | sh",
     "sushi": "npm install -g fsh-sushi",
-    "firely-terminal": "dotnet tool install -g firely.terminal"
+    "firely-terminal": "dotnet tool install -g firely.terminal --version 4.0.0"
   }
 }
