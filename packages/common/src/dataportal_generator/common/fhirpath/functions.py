@@ -4,7 +4,7 @@ from typing import Any
 from antlr4.ParserRuleContext import ParserRuleContext
 from antlr4.tree.Tree import TerminalNode
 from dataportal_generator.common.constants.fhir import ALL_FHIR_RESOURCE_TYPES_R4B
-from dataportal_generator.common.exceptions import NotFoundError, UnsupportedError
+from dataportal_generator.common.error import NotFoundError, UnsupportedError
 from dataportal_generator.common.fhir.package_manager import FhirPackageManager
 from dataportal_generator.common.fhir.structure_definition import get_parent_element
 from dataportal_generator.common.fhirpath import (

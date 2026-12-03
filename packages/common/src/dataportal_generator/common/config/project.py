@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Annotated, Any
 
 import isodate
@@ -5,9 +6,10 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    HttpUrl,
     ValidationError,
     field_validator,
-    model_validator, HttpUrl,
+    model_validator,
 )
 from pydantic_core import InitErrorDetails
 
@@ -109,6 +111,13 @@ class TerminologySourceConfig(BaseModel):
     base_url: HttpUrl = Field(frozen=True, description="Base URL for the terminology server")
     ssl: SSLConfig | None = Field(default=None, frozen=True, description="(Optional) public/private key pair for SSL "
                                                                          "client authentication")
+    languages: list[str] = Field(
+        default=["de", "en"],
+        frozen=True,
+        description="Language codes to resolve concept designations for. They are matched against "
+                    "'CodeSystem.concept.designation.language' with regional variants matching as well (e.g. 'de' "
+                    "matches 'de-DE')",
+    )
 
     @classmethod
     @field_validator("base_url", mode="before")
@@ -182,3 +191,19 @@ class ProjectConfig(BaseModel):
                         ]
                     ) from err
         return data
+    
+    
+def parse_config_file(file_path: Path) -> ProjectConfig:
+    import tomllib
+    import yaml
+    with file_path.open(mode="rb") as config_f:
+        match file_path.suffix:
+            case ".yml" | ".yaml":
+                data = yaml.load(config_f, Loader=yaml.Loader)
+            case ".toml":
+                data = tomllib.load(config_f)
+            case _ as ext:
+                raise OSError(
+                    f"Config file @ {file_path!r} has unsupported file extension {ext!r}"
+                )
+    return ProjectConfig.model_validate(data)

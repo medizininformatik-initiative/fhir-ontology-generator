@@ -8,10 +8,10 @@ from typing import Any, Generator, List, Optional, Set, Tuple
 
 from dataportal_generator.common.model.fhir.nav_element_definition import NavElementDefinition
 from dataportal_generator.common.model.fhir.nav_structure_definition import NavStructureDefinition
-from dataportal_generator.common.exceptions.translation import (
+from dataportal_generator.common.error.translation import (
     MissingTranslationException,
 )
-from dataportal_generator.common.exceptions.typing import InvalidValueTypeException
+from dataportal_generator.common.error.typing import InvalidValueTypeException
 from dataportal_generator.common.fhir.enums import FhirDataType
 from dataportal_generator.common.log.functions import get_logger
 from dataportal_generator.common.model.fhir.idx_structure_definition import (

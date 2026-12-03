@@ -3,10 +3,10 @@ from enum import StrEnum
 from antlr4.CommonTokenStream import CommonTokenStream
 from antlr4.InputStream import InputStream
 from antlr4.ParserRuleContext import ParserRuleContext
+
 from dataportal_generator.common.fhirpath.fhirpathLexer import fhirpathLexer
 from dataportal_generator.common.fhirpath.fhirpathListener import fhirpathListener
 from dataportal_generator.common.fhirpath.fhirpathParser import fhirpathParser
-from dataportal_generator.common.fhirpath.listeners import FHIRPathLoggingErrorListener
 
 # Aliases
 FhirPathLexer = fhirpathLexer
@@ -40,7 +40,6 @@ def parser_for(fhir_path_expr: str) -> FhirPathParser:
     lexer = FhirPathLexer(InputStream(fhir_path_expr))
     stream = CommonTokenStream(lexer)
     parser = FhirPathParser(stream)
-    parser.addErrorListener(FHIRPathLoggingErrorListener())
     return parser
 
 

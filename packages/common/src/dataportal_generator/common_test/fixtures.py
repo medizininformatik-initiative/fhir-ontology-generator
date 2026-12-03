@@ -59,6 +59,11 @@ def __validate_project_template(template_dir: Path):
             if conf_file_path.exists()
             else (template_dir / "config.yaml")
         )
+        conf_file_path = (
+            conf_file_path
+            if conf_file_path.exists()
+            else (template_dir / "config.toml")
+        )
         if not conf_file_path.exists() or not conf_file_path.is_file():
             raise FileNotFoundError("Could not find config file")
         package_file_path = template_dir / "package.json"
@@ -73,7 +78,7 @@ def tmp_project(target_location: Path, template: Path | None = None) -> Project:
     Creates a new project directory at the target using an optional template directory
 
     :param target_location: Target directory location to create the project directory in (`<target_location>/.tmp/project`)
-    :param template: (Optional) directory whos content is copied and used as a template for the new project directory
+    :param template: (Optional) directory whose content is copied and used as a template for the new project directory
     :return: ``Project`` object pointing to the temporary project directory
     """
     p_path = target_location / ".tmp" / "project"
@@ -126,7 +131,7 @@ def project(request: FixtureRequest) -> Project:
 
     if resolution_mode == "module" or resolution_mode == "default":
         mod_dir = request.path.parent
-        if resolution_mode == "module":
+        if (mod_dir / _PROJECT_TEMPLATE_REL_PATH).exists():
             return _module_project(mod_dir)
     if resolution_mode == "ancestor" or resolution_mode == "default":
         mod_dir = request.path.parent.parent

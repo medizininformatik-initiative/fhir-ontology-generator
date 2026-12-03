@@ -3,16 +3,13 @@ import os.path
 from collections.abc import Mapping
 from functools import cached_property
 from pathlib import Path
-from typing import TYPE_CHECKING, Annotated, TypeVar
+from typing import Annotated, TypeVar
 
 import dotenv
-import tomllib
-import yaml
 from pydantic import BaseModel, Field, ValidationError, computed_field
-from yaml import Loader
 
-from dataportal_generator.common.terminology import TerminologySource
-from dataportal_generator.common.config.project import ProjectConfig
+from dataportal_generator.common.config.project import ProjectConfig, parse_config_file
+from dataportal_generator.common.designation import DesignationResolver
 from dataportal_generator.common.fhir.package_manager import (
     FhirPackageManager,
     FirelyPackageManager,
@@ -23,10 +20,7 @@ from dataportal_generator.common.log.functions import configure_logging, get_log
 from dataportal_generator.common.model.fhir.nav_structure_definition import (
     NavStructureDefinition,
 )
-
-if TYPE_CHECKING:
-    # Import only for type checking since the designation module depends on the terminology source of the project
-    from dataportal_generator.common.designation import DesignationProvider
+from dataportal_generator.common.terminology import TerminologySource
 
 _logger = get_logger(__name__)
 
@@ -161,16 +155,14 @@ class Project(ProjectDir):
         env = os.environ
         # config
         project_config = None
-        for fp in path.iterdir():
-            if fp.is_file() and fp.stem == "config":
-                with fp.open(mode="rb") as config_f:
-                    match fp.suffix:
-                        case ".yml" | ".yaml":
-                            project_config = yaml.load(config_f, Loader=Loader)
-                        case ".toml":
-                            project_config = tomllib.load(config_f)
-                break
-        if not project_config:
+        try:
+            for fp in path.iterdir():
+                if fp.is_file() and fp.stem == "config":
+                    project_config = parse_config_file(fp)
+                    break
+        except OSError:
+            pass
+        if project_config is None:
             project_config = ProjectConfig()
         return name, path, env, project_config
 
@@ -248,13 +240,28 @@ class Project(ProjectDir):
         return TerminologySource(self)
 
     @cached_property
-    def designations(self) -> "DesignationProvider":
+    def cache(self) -> Path:
         """
-        Returns a ``DesignationProvider`` instance for the project, supplying designations of code system concepts
-        retrieved from the project's terminology source and cached @ ``<project>/.cache/terminology/designations.sqlite``
+        Path to the cache directory of the project. Its content can be persisted between (CI) runs to avoid repeated
+        expensive computations and requests
 
-        :return: ``DesignationProvider`` instance
+        :return: ``pathlib.Path`` object pointing to the cache directory
         """
-        from dataportal_generator.common.designation import DesignationProvider
+        dir_path = self.path / ".cache"
+        dir_path.mkdir(parents=True, exist_ok=True)
+        return dir_path
 
-        return DesignationProvider.from_project(self)
+    @cached_property
+    def designation_resolver(self) -> DesignationResolver:
+        """
+        Returns a ``DesignationResolver`` instance for the project, resolving concept designations in the configured
+        languages via the project's terminology source and caching them @
+        ``<project>/.cache/terminology/designations.sqlite``
+
+        :return: ``DesignationResolver`` instance
+        """
+        return DesignationResolver(
+            self.terminology_src,
+            self.cache / "terminology" / "designations.sqlite",
+            self.config.terminology_source.languages,
+        )

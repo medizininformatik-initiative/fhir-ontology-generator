@@ -26,7 +26,7 @@ from fhir_core.fhirabstractmodel import FHIRAbstractModel
 from requests import Request
 from requests.auth import AuthBase
 
-from dataportal_generator.common.exceptions import NotFoundError, UnsupportedError
+from dataportal_generator.common.error import NotFoundError, UnsupportedError
 from dataportal_generator.common.log.functions import get_logger
 from dataportal_generator.common.model.fhir.nav_structure_definition import (
     NavStructureDefinition,
@@ -649,12 +649,13 @@ class RepositoryPackageManager(FhirPackageManager):
     def restore(self, inflate: bool = False, lenient: bool = False):
         self._update_index()
         package_fp = self.__package_dir / "package.json"
-        if not package_fp.exists():
-            raise FileNotFoundError(
-                f"Missing package file @ {package_fp} defining FHIR package dependencies"
-            )
-        package_info = load_json(package_fp, fail=True)
-        packages = [(k, v) for k, v in package_info.get("dependencies", {}).items()]
+        packages = None
+        if package_fp.exists():
+            package_info = load_json(package_fp, fail=True)
+            packages = [(k, v) for k, v in package_info.get("dependencies", {}).items()]
+        if packages is None:
+            _logger.warning("Missing package dependency definition. No restoration will be performed")
+            return
         packages = list(filter(lambda p: not self.has_package(p[0], p[1]), packages))
         if packages:
             _logger.info(

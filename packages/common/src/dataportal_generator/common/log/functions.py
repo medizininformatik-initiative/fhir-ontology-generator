@@ -4,9 +4,9 @@ import os
 import sys
 from pathlib import Path
 
-from typing import Any, Optional
-
 from dataportal_generator.common.log import DEFAULT_LOGGING_CONFIG_FILE
+
+_logger = None
 
 
 @functools.cache
@@ -35,28 +35,17 @@ def configure_logging(project_dir: Path):
             )
     logging.config.dictConfig(config)
 
-    logging.info(
-        f"Logging using configuration options defined @ {repr(logging_config_file)}",
-        extra={"className": ""},
+    global _logger
+    _logger = logging.getLogger(__name__)
+    _logger.info(
+        f"Logging using configuration options defined @ {logging_config_file!r}"
     )
 
 
-def get_logger(name: Optional[str] = None) -> logging.LoggerAdapter:
+def get_logger(name: str | None = None) -> logging.LoggerAdapter:
     """
     Returns a logger while also initializing project log if not done already
     :param name: Name of the logger
     :return: `logging.LoggerAdapter` instance to log with
     """
     return logging.LoggerAdapter(logging.getLogger(name))
-
-
-def get_class_logger(cls: Any | str) -> logging.LoggerAdapter:
-    """
-    Returns a class logger while also initializing project log if not done already
-    :param cls: Class object or name to create a logger for
-    :return: `log.LoggerAdapter` instance to log with
-    """
-    class_name = cls if isinstance(cls, str) else cls.__name__
-    return logging.LoggerAdapter(
-        logging.getLogger(class_name), extra={"className": f".{class_name}"}
-    )

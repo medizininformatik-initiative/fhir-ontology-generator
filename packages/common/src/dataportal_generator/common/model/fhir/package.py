@@ -14,7 +14,7 @@ from dataportal_generator.common.model.fhir.nav_structure_definition import (
 )
 from dataportal_generator.common.util.json import load_json
 
-_logger = get_logger(__file__)
+_logger = get_logger(__name__)
 
 
 _INDEX_VERSION = 2

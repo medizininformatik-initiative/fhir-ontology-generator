@@ -6,7 +6,7 @@ import uuid
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
 from pathlib import Path
-from typing import TYPE_CHECKING, TypeVar
+from typing import TYPE_CHECKING, NamedTuple, TypeVar
 from urllib.parse import urljoin
 
 from fhir.resources.R4B.bundle import Bundle
@@ -29,7 +29,7 @@ if TYPE_CHECKING:
     # Import only for type checking to avoid a circular import with ``model.project``
     from dataportal_generator.common.model.project import Project
 
-_logger = get_logger(__file__)
+_logger = get_logger(__name__)
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -59,8 +59,60 @@ def _remove_non_direct_ancestors(parents: list[str], input_map: dict):
                     parents.remove(elem)
 
 
+def build_lookup_parameters(
+    system: str,
+    code: str,
+    version: str | None = None,
+    properties: Sequence[str] = ("*",),
+    use_supplements: Sequence[str] = (),
+    display_language: str | None = None,
+) -> Parameters:
+    """
+    Builds the input ``Parameters`` resource of a ``CodeSystem/$lookup`` operation, e.g. for use with
+    ``TerminologySource.batch_lookup``
+
+    :param system: URL of the code system
+    :param code: Code to look up
+    :param version: (Optional) version of the code system
+    :param properties: Properties to request. Defaults to all properties (``*``)
+    :param use_supplements: Canonicals of code system supplements the server should apply (``useSupplement``)
+    :param display_language: (Optional) language the display should be returned in
+    :return: ``Parameters`` resource
+    """
+    parameter: list[dict[str, str]] = [
+        {"name": "system", "valueUri": system},
+        {"name": "code", "valueCode": code},
+    ]
+    if version:
+        parameter.append({"name": "version", "valueString": version})
+    parameter.extend({"name": "property", "valueCode": p} for p in properties)
+    parameter.extend({"name": "useSupplement", "valueCanonical": s} for s in use_supplements)
+    if display_language:
+        parameter.append({"name": "displayLanguage", "valueCode": display_language})
+    return Parameters.model_validate({"resourceType": "Parameters", "parameter": parameter})
+
+
 def _sum_concept_in_vs_expansion_contains(contains: list[ValueSetExpansionContains]) -> int:
     return sum(1 + (_sum_concept_in_vs_expansion_contains(c.contains) if c.contains else 0) for c in contains)
+
+
+class LookupResult(NamedTuple):
+    """
+    Result of a single ``CodeSystem/$lookup`` operation within a batch
+    """
+
+    status: str
+    """HTTP status of the batch entry response (may be empty if the server did not provide one)"""
+    parameters: KeyedParameters | None
+    """Output parameters or ``None`` if the lookup failed"""
+
+    @property
+    def definitive(self) -> bool:
+        """
+        :return: ``True`` if the outcome will not change when the lookup is repeated, i.e. it succeeded or failed due
+                 to the request itself (``4xx``, e.g. unknown code). Server-side failures (``5xx``) are transient
+        """
+        return self.parameters is not None or self.status.startswith("4")
 
 
 class TerminologySource:
@@ -84,7 +136,6 @@ class TerminologySource:
         self.__session = Session()
         self.__session.cert = cert
         self.__session.headers.update(self._DEFAULT_HEADERS)
-        self.__all_supplements: list[CodeSystem] | None = None
 
     def __del__(self):
         if hasattr(self, "_TerminologySource__session"):
@@ -128,7 +179,6 @@ class TerminologySource:
         resp = self.__session.post(urljoin(self.__base_url, "$closure"), data=parameters.model_dump_json())
         return _check_and_parse_response(resp, ConceptMap)
 
-    @disk_cache_method(lambda self: Path(f"{self.__project.path}/.cache/terminology/closure"))
     def closure_map(self, system: str, version: str | None, concepts: Iterable[tuple[str, str]]) -> TreeMap:
         """
         Builds a closure table from the provided concepts and returns a tree map of it.
@@ -294,7 +344,20 @@ class TerminologySource:
         :param chunk_size: Maximum number of lookups per batch request
         :return: Results in the order of ``requests``. Failed lookups (e.g. unknown codes) are represented by ``None``
         """
-        results: list[KeyedParameters | None] = []
+        return [r.parameters for r in self.batch_lookup_with_status(requests, chunk_size)]
+
+    def batch_lookup_with_status(
+        self, requests: Sequence[Parameters], chunk_size: int = 1_000
+    ) -> list[LookupResult]:
+        """
+        Same as ``batch_lookup`` but additionally reports the HTTP status of each individual lookup so callers can
+        distinguish definitive failures (e.g. unknown codes, ``4xx``) from transient ones (``5xx``)
+
+        :param requests: Input ``Parameters`` resources of the individual lookup operations
+        :param chunk_size: Maximum number of lookups per batch request
+        :return: Results in the order of ``requests``
+        """
+        results: list[LookupResult] = []
         failure_cnt = 0
         for i in range(0, len(requests), chunk_size):
             chunk = requests[i : i + chunk_size]
@@ -321,9 +384,9 @@ class TerminologySource:
                 resource = entry.get("resource") or {}
                 status = str(entry.get("response", {}).get("status", ""))
                 if resource.get("resourceType") == "Parameters" and (not status or status.startswith("2")):
-                    results.append(KeyedParameters.model_validate(resource))
+                    results.append(LookupResult(status, KeyedParameters.model_validate(resource)))
                 else:
-                    results.append(None)
+                    results.append(LookupResult(status, None))
                     if not status.startswith("404"):
                         failure_cnt += 1
                         _logger.debug(f"Lookup failed [status={status!r}]. Details:\n{resource}")
@@ -333,7 +396,7 @@ class TerminologySource:
             )
         return results
 
-    def _search_code_systems(self, params: dict[str, str]) -> list[CodeSystem]:
+    def search_code_systems(self, params: dict[str, str]) -> list[CodeSystem]:
         code_systems = []
         resp = self.__session.get(urljoin(self.__base_url, "CodeSystem"), params=params)
         while True:
@@ -348,24 +411,4 @@ class TerminologySource:
             if not next_url:
                 return code_systems
             resp = self.__session.get(next_url)
-
-    def search_supplements(self, system: str) -> list[CodeSystem]:
-        """
-        Searches for all code system supplements of a code system available in the terminology data source. Only the
-        summaries are requested. If the server does not find any supplements using the ``supplements`` search
-        parameter (e.g. since it only matches versioned canonicals), all supplements are retrieved once and filtered
-        locally
-
-        :param system: URL of the supplemented code system
-        :return: List of ``CodeSystem`` resources (summaries) supplementing the code system in any version
-        """
-        def supplements_system(cs: CodeSystem) -> bool:
-            return bool(cs.supplements) and cs.supplements.split("|", maxsplit=1)[0] == system
-
-        found = self._search_code_systems({"supplements": system, "_summary": "true"})
-        if not found:
-            if self.__all_supplements is None:
-                self.__all_supplements = self._search_code_systems({"content": "supplement", "_summary": "true"})
-            found = self.__all_supplements
-        return [cs for cs in found if supplements_system(cs)]
 
