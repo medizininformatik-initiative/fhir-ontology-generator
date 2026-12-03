@@ -1,0 +1,59 @@
+{
+  "result": [
+    {
+      "name": "Test.crit",
+      "resourceType": "Observation",
+      "termCode": {
+        "path": "category",
+        "types": [
+          "CodeableConcept"
+        ],
+        "cardinality": "many"
+      },
+      "value": {
+        "path": "value[x]",
+        "types": [
+          "CodeableConcept",
+          "Quantity"
+        ],
+        "cardinality": "single"
+      },
+      "timeRestriction": {
+        "path": "effective[x]",
+        "types": [
+          "Period",
+          "dateTime",
+          "instant"
+        ],
+        "cardinality": "single"
+      },
+      "attributes": [
+        {
+          "key": {
+            "system": "http://hl7.org/fhir/StructureDefinition",
+            "code": "method",
+            "display": "method"
+          },
+          "types": [
+            "Coding"
+          ],
+          "path": "method",
+          "cardinality": "single"
+        },
+        {
+          "key": {
+            "system": "http://hl7.org/fhir/StructureDefinition",
+            "code": "focus",
+            "display": "focus"
+          },
+          "types": [
+            "Reference"
+          ],
+          "path": "focus",
+          "cardinality": "many",
+          "referenceTargetType": "Condition"
+        }
+      ]
+    }
+  ]
+}

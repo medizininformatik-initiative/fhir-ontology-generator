@@ -1,12 +1,9 @@
-from pydantic import BaseModel
-from typing_extensions import deprecated
-
 from typing import Literal, Any, ClassVar
 
-from pydantic import BaseModel, Field, field_serializer
+from pydantic import BaseModel, Field, TypeAdapter
 from typing_extensions import deprecated
 
-from common.model.localization import TranslationDisplayElement
+from dataportal_generator.common.model.localization import TranslationDisplayElement
 from dataportal_generator.common.model.terminology import TermCode
 
 VALUE_TYPE_OPTIONS = Literal[
@@ -80,6 +77,8 @@ class AttributeDefinition(ValueDefinition):
 
 
 class UIProfile(BaseModel):
+    List: ClassVar[TypeAdapter[list["UIProfile"]]] = TypeAdapter(list["UIProfile"])
+
     name: str
     timeRestrictionAllowed: bool = Field(default=True)
     valueDefinition: ValueDefinition | None = Field(default=None)

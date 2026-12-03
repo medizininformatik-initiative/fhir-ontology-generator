@@ -1,9 +1,10 @@
 from __future__ import annotations
 
+import json
 import os
 import uuid
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, TypeVar
 from urllib.parse import urljoin
@@ -83,6 +84,7 @@ class TerminologySource:
         self.__session = Session()
         self.__session.cert = cert
         self.__session.headers.update(self._DEFAULT_HEADERS)
+        self.__all_supplements: list[CodeSystem] | None = None
 
     def __del__(self):
         if hasattr(self, "_TerminologySource__session"):
@@ -247,20 +249,123 @@ class TerminologySource:
             return None
         return max((entry.resource for entry in bundle.entry), key=lambda cs: cs.version or "")
 
-    def lookup_code(self, system: str, code: str, version: str | None = None) -> KeyedParameters | None:
+    def lookup_code(
+        self,
+        system: str,
+        code: str,
+        version: str | None = None,
+        properties: Sequence[str] = ("*",),
+        use_supplements: Sequence[str] = (),
+        display_language: str | None = None,
+    ) -> KeyedParameters | None:
         """
         Looks up a code in the terminology data source
 
         :param system: URL of the code system
         :param code: Code to look up
         :param version: (Optional) version of the code system. If ``None`` the latest version is used
+        :param properties: Properties to request. Defaults to all properties (``*``)
+        :param use_supplements: Canonicals of code system supplements the server should apply (``useSupplement``)
+        :param display_language: (Optional) language the display should be returned in
         :return: ``KeyedParameters`` instance representing the code or ``None`` if not found
         """
-        params = {"system": system, "code": code, "property": "*"}
+        params: dict[str, str | list[str]] = {"system": system, "code": code}
+        if properties:
+            params["property"] = list(properties)
+        if use_supplements:
+            params["useSupplement"] = list(use_supplements)
         if version:
             params["version"] = version
+        if display_language:
+            params["displayLanguage"] = display_language
         resp = self.__session.get(urljoin(self.__base_url, "CodeSystem/$lookup"), params=params)
         if resp.status_code == 404:
             return None
         return _check_and_parse_response(resp, KeyedParameters)
+
+    def batch_lookup(
+        self, requests: Sequence[Parameters], chunk_size: int = 1_000
+    ) -> list[KeyedParameters | None]:
+        """
+        Performs ``CodeSystem/$lookup`` operations in batch (``Bundle`` of type ``batch``) against the terminology
+        data source. The requests are split into chunks of at most ``chunk_size`` entries
+
+        :param requests: Input ``Parameters`` resources of the individual lookup operations
+        :param chunk_size: Maximum number of lookups per batch request
+        :return: Results in the order of ``requests``. Failed lookups (e.g. unknown codes) are represented by ``None``
+        """
+        results: list[KeyedParameters | None] = []
+        failure_cnt = 0
+        for i in range(0, len(requests), chunk_size):
+            chunk = requests[i : i + chunk_size]
+            bundle = {
+                "resourceType": "Bundle",
+                "type": "batch",
+                "entry": [
+                    {
+                        "resource": p.model_dump(mode="json", exclude_none=True),
+                        "request": {"method": "POST", "url": "CodeSystem/$lookup"},
+                    }
+                    for p in chunk
+                ],
+            }
+            resp = self.__session.post(self.__base_url, data=json.dumps(bundle))
+            resp.raise_for_status()
+            entries = resp.json().get("entry", [])
+            if len(entries) != len(chunk):
+                raise ValueError(
+                    f"Batch response entry count does not match request [expected={len(chunk)}, "
+                    f"actual={len(entries)}]"
+                )
+            for entry in entries:
+                resource = entry.get("resource") or {}
+                status = str(entry.get("response", {}).get("status", ""))
+                if resource.get("resourceType") == "Parameters" and (not status or status.startswith("2")):
+                    results.append(KeyedParameters.model_validate(resource))
+                else:
+                    results.append(None)
+                    if not status.startswith("404"):
+                        failure_cnt += 1
+                        _logger.debug(f"Lookup failed [status={status!r}]. Details:\n{resource}")
+        if failure_cnt > 0:
+            _logger.warning(
+                f"{failure_cnt}/{len(requests)} lookups failed. Change log level to 'debug' to view details"
+            )
+        return results
+
+    def _search_code_systems(self, params: dict[str, str]) -> list[CodeSystem]:
+        code_systems = []
+        resp = self.__session.get(urljoin(self.__base_url, "CodeSystem"), params=params)
+        while True:
+            resp.raise_for_status()
+            bundle = resp.json()
+            code_systems.extend(
+                construct_model(CodeSystem, **e["resource"])
+                for e in bundle.get("entry", [])
+                if e.get("resource", {}).get("resourceType") == "CodeSystem"
+            )
+            next_url = next((link["url"] for link in bundle.get("link", []) if link.get("relation") == "next"), None)
+            if not next_url:
+                return code_systems
+            resp = self.__session.get(next_url)
+
+    def search_supplements(self, system: str) -> list[CodeSystem]:
+        """
+        Searches for all code system supplements of a code system available in the terminology data source. Only the
+        summaries are requested. If the server does not find any supplements using the ``supplements`` search
+        parameter (e.g. since it only matches versioned canonicals), all supplements are retrieved once and filtered
+        locally
+
+        :param system: URL of the supplemented code system
+        :return: List of ``CodeSystem`` resources (summaries) supplementing the code system in any version
+        """
+        def supplements_system(cs: CodeSystem) -> bool:
+            return bool(cs.supplements) and cs.supplements.split("|", maxsplit=1)[0] == system
+
+        found = self._search_code_systems({"supplements": system, "_summary": "true"})
+        if not found:
+            if self.__all_supplements is None:
+                self.__all_supplements = self._search_code_systems({"content": "supplement", "_summary": "true"})
+            found = self.__all_supplements
+        return [cs for cs in found if supplements_system(cs)]
 

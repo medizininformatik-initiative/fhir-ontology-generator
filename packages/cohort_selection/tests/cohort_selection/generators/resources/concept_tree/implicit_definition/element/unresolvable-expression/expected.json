@@ -1,0 +1,6 @@
+{
+  "error": {
+    "type": "ConceptTreeGenerationError",
+    "message": "could not be resolved"
+  }
+}

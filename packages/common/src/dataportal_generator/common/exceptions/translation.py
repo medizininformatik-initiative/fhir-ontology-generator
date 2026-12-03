@@ -1,2 +1,0 @@
-class MissingTranslationException(Exception):
-    pass

@@ -1,0 +1,6 @@
+{
+  "error": {
+    "type": "FileNotFoundError",
+    "message": "Referenced structure definition 'http://example.org/fhir/StructureDefinition/unknown' not found"
+  }
+}

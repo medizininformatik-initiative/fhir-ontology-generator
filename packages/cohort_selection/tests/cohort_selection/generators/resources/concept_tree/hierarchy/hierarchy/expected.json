@@ -1,0 +1,97 @@
+{
+  "result": [
+    "http://example.org/fhir/ValueSet/vs-h|1.0.0"
+  ],
+  "trees": [
+    {
+      "identifier": "http://example.org/fhir/ValueSet/vs-h|1.0.0",
+      "valueSet": "http://example.org/fhir/ValueSet/vs-h|1.0.0",
+      "trees": {
+        "http://example.org/fhir/CodeSystem/cs-h|1.0.0": {
+          "system": "http://example.org/fhir/CodeSystem/cs-h",
+          "version": "1.0.0",
+          "entries": [
+            {
+              "code": "h1",
+              "children": [
+                "h11",
+                "h12"
+              ]
+            },
+            {
+              "code": "h11",
+              "parents": [
+                "h1"
+              ],
+              "children": [
+                "h111"
+              ]
+            },
+            {
+              "code": "h111",
+              "parents": [
+                "h11"
+              ]
+            },
+            {
+              "code": "h12",
+              "parents": [
+                "h1"
+              ],
+              "children": [
+                "h3"
+              ]
+            },
+            {
+              "code": "h2",
+              "children": [
+                "h3"
+              ]
+            },
+            {
+              "code": "h3",
+              "parents": [
+                "h12",
+                "h2"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "closureRequests": [
+    [
+      {
+        "system": "http://example.org/fhir/CodeSystem/cs-h",
+        "version": "1.0.0",
+        "code": "h1"
+      },
+      {
+        "system": "http://example.org/fhir/CodeSystem/cs-h",
+        "version": "1.0.0",
+        "code": "h11"
+      },
+      {
+        "system": "http://example.org/fhir/CodeSystem/cs-h",
+        "version": "1.0.0",
+        "code": "h111"
+      },
+      {
+        "system": "http://example.org/fhir/CodeSystem/cs-h",
+        "version": "1.0.0",
+        "code": "h12"
+      },
+      {
+        "system": "http://example.org/fhir/CodeSystem/cs-h",
+        "version": "1.0.0",
+        "code": "h2"
+      },
+      {
+        "system": "http://example.org/fhir/CodeSystem/cs-h",
+        "version": "1.0.0",
+        "code": "h3"
+      }
+    ]
+  ]
+}

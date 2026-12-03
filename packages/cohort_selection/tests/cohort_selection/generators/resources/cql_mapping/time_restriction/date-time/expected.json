@@ -1,0 +1,15 @@
+{
+  "result": [
+    {
+      "name": "Test.crit",
+      "resourceType": "Condition",
+      "timeRestriction": {
+        "path": "recordedDate",
+        "types": [
+          "dateTime"
+        ],
+        "cardinality": "single"
+      }
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "resourceType": "StructureDefinition",
+  "url": "http://example.org/fhir/StructureDefinition/encounter",
+  "name": "Encounter",
+  "status": "draft",
+  "kind": "resource",
+  "abstract": false,
+  "type": "Encounter",
+  "derivation": "constraint",
+  "snapshot": {
+    "element": [
+      {
+        "id": "Encounter",
+        "path": "Encounter",
+        "min": 0,
+        "max": "*",
+        "base": {
+          "path": "Encounter",
+          "min": 0,
+          "max": "*"
+        }
+      },
+      {
+        "id": "Encounter.status",
+        "path": "Encounter.status",
+        "min": 1,
+        "max": "1",
+        "base": {
+          "path": "Encounter.status",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "code"
+          }
+        ]
+      },
+      {
+        "id": "Encounter.class",
+        "path": "Encounter.class",
+        "min": 1,
+        "max": "1",
+        "base": {
+          "path": "Encounter.class",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "Coding"
+          }
+        ]
+      },
+      {
+        "id": "Encounter.type",
+        "path": "Encounter.type",
+        "min": 0,
+        "max": "*",
+        "base": {
+          "path": "Encounter.type",
+          "min": 0,
+          "max": "*"
+        },
+        "type": [
+          {
+            "code": "CodeableConcept"
+          }
+        ]
+      },
+      {
+        "id": "Encounter.serviceType",
+        "path": "Encounter.serviceType",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "Encounter.serviceType",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "CodeableConcept"
+          }
+        ]
+      },
+      {
+        "id": "Encounter.serviceType.coding",
+        "path": "Encounter.serviceType.coding",
+        "min": 0,
+        "max": "*",
+        "base": {
+          "path": "CodeableConcept.coding",
+          "min": 0,
+          "max": "*"
+        },
+        "type": [
+          {
+            "code": "Coding"
+          }
+        ],
+        "slicing": {
+          "discriminator": [
+            {
+              "type": "pattern",
+              "path": "$this"
+            }
+          ],
+          "rules": "open"
+        }
+      },
+      {
+        "id": "Encounter.serviceType.coding:fab",
+        "path": "Encounter.serviceType.coding",
+        "sliceName": "fab",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "CodeableConcept.coding",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "Coding"
+          }
+        ]
+      },
+      {
+        "id": "Encounter.period",
+        "path": "Encounter.period",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "Encounter.period",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "Period"
+          }
+        ]
+      }
+    ]
+  }
+}

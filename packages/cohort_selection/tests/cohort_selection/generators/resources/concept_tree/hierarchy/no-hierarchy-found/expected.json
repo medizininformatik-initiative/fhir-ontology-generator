@@ -1,0 +1,60 @@
+{
+  "result": [
+    "http://example.org/fhir/ValueSet/vs-h|1.0.0"
+  ],
+  "trees": [
+    {
+      "identifier": "http://example.org/fhir/ValueSet/vs-h|1.0.0",
+      "valueSet": "http://example.org/fhir/ValueSet/vs-h|1.0.0",
+      "trees": {
+        "http://example.org/fhir/CodeSystem/cs-h|1.0.0": {
+          "system": "http://example.org/fhir/CodeSystem/cs-h",
+          "version": "1.0.0",
+          "entries": [
+            "h1",
+            "h11",
+            "h111",
+            "h12",
+            "h2",
+            "h3"
+          ]
+        }
+      }
+    }
+  ],
+  "closureRequests": [
+    [
+      {
+        "system": "http://example.org/fhir/CodeSystem/cs-h",
+        "version": "1.0.0",
+        "code": "h1"
+      },
+      {
+        "system": "http://example.org/fhir/CodeSystem/cs-h",
+        "version": "1.0.0",
+        "code": "h11"
+      },
+      {
+        "system": "http://example.org/fhir/CodeSystem/cs-h",
+        "version": "1.0.0",
+        "code": "h111"
+      },
+      {
+        "system": "http://example.org/fhir/CodeSystem/cs-h",
+        "version": "1.0.0",
+        "code": "h12"
+      },
+      {
+        "system": "http://example.org/fhir/CodeSystem/cs-h",
+        "version": "1.0.0",
+        "code": "h2"
+      },
+      {
+        "system": "http://example.org/fhir/CodeSystem/cs-h",
+        "version": "1.0.0",
+        "code": "h3"
+      }
+    ]
+  ],
+  "warning": "defines supported hierarchy meaning but no hierarchy was found"
+}

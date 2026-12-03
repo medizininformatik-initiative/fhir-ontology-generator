@@ -1,31 +1,36 @@
 import json
 from collections.abc import Mapping
+from importlib.resources import files
 from itertools import chain
-from typing import Literal
+from typing import ClassVar, Literal
 from xml.etree import ElementTree as ET
 
-import dataportal_generator.cohort_selection.resources
-from dataportal_generator.cohort_selection.util.io import load_criterion_mapping
-
-from dataportal_generator.common.fhir.structure_definition import select_element_compatible_with_cql_operations
+from dataportal_generator.common.error.typing import UnsupportedTypingException
+from dataportal_generator.common.fhir.structure_definition import (
+    get_parent_element,
+    select_element_compatible_with_cql_operations,
+)
 from dataportal_generator.common.fhirpath.resolvers import FHIRPathResolver
-from dataportal_generator.common.model.fhir.nav_element_definition import NavElementDefinition
-from dataportal_generator.common.model.fhir.nav_structure_definition import NavStructureDefinition
+from dataportal_generator.common.log.functions import get_logger
+from dataportal_generator.common.model.fhir.nav_element_definition import (
+    NavElementDefinition,
+)
+from dataportal_generator.common.model.fhir.nav_structure_definition import (
+    NavStructureDefinition,
+)
+from dataportal_generator.common.model.project import Project
+from dataportal_generator.common.model.terminology import TermCode
+
+import dataportal_generator.cohort_selection.resources
 from dataportal_generator.cohort_selection.model.criterion import CriterionDefinition
 from dataportal_generator.cohort_selection.model.mapping.cql import (
-    CQLMapping,
     CQLAttributeSearchParameter,
+    CQLMapping,
     CQLTimeRestrictionParameter,
     CQLTypeParameter,
     SimpleCardinality,
 )
-from dataportal_generator.common.model.terminology import TermCode
-from dataportal_generator.common.exceptions.typing import UnsupportedTypingException
-from dataportal_generator.common.fhir.structure_definition import get_parent_element
-
-from dataportal_generator.common.model.project import Project
-from dataportal_generator.common.log.functions import get_logger
-from importlib.resources import files
+from dataportal_generator.cohort_selection.util.io import load_criterion_mapping
 
 _logger = get_logger(__name__)
 
@@ -155,11 +160,11 @@ def _aggregate_cardinality_of_element_chain(
     return card
 
 
-def _sub_path_equals(sub_path, path):
+def _sub_path_equals(sub_path: str, path: str):
     """
     Checks if the given sub_path equals the given path or any truncated version of it.
-    :param sub_path: sub path
-    :param path: path
+    :param sub_path: sub path string
+    :param path: path string
     :return: true if the given sub_path equals the given path or any truncated version, false otherwise
     """
     if sub_path == path:
@@ -174,10 +179,22 @@ def _sub_path_equals(sub_path, path):
     return False
 
 
-class CQLMappingGenerator(object):
-    __allowed_time_restriction_fhir_types = {"date", "dateTime", "Period", "instant"}
-    __allowed_defining_code_fhir_types = {"Coding", "CodeableConcept", "Reference"}
-    __allowed_defining_value_fhir_types = {
+def _is_primary_path(resource_type: str, fhir_path: str) -> bool:
+    """
+    Checks if the given fhir path is not a primary path according to the cql elm modelinfo
+    :param resource_type: FHIR resource type
+    :param fhir_path: FHIRPath expression to check if it represents the primary path
+    :return: ``True`` if the given fhir path is not a primary path, ``False`` otherwise
+    """
+    if primary_path := _RESOURCE_TYPE_PRIMARY_PATHS.get(resource_type):
+        return _sub_path_equals(primary_path, fhir_path)
+    return False
+
+
+class CQLMappingGenerator:
+    __allowed_time_restriction_fhir_types: ClassVar[set[str]] = {"date", "dateTime", "Period", "instant"}
+    __allowed_defining_code_fhir_types: ClassVar[set[str]] = {"Coding", "CodeableConcept", "Reference"}
+    __allowed_defining_value_fhir_types: ClassVar[set[str]] = {
         "code",
         "date",
         "Coding",
@@ -209,17 +226,6 @@ class CQLMappingGenerator(object):
                 cds.append(CriterionDefinition.model_validate_yaml(fd))
         return cds
 
-    def _is_primary_path(self, resource_type: str, fhir_path: str) -> bool:
-        """
-        Checks if the given fhir path is not a primary path according to the cql elm modelinfo
-        :param resource_type: FHIR resource type
-        :param fhir_path: FHIRPath expression to check if it represents the primary path
-        :return: ``True`` if the given fhir path is not a primary path, ``False`` otherwise
-        """
-        if primary_path := _RESOURCE_TYPE_PRIMARY_PATHS.get(resource_type):
-            return _sub_path_equals(primary_path, fhir_path)
-        return False
-
     def _get_reference_type(
             self,
             chain: list[tuple[NavStructureDefinition, NavElementDefinition]],
@@ -241,20 +247,38 @@ class CQLMappingGenerator(object):
             raise FileNotFoundError(f"Referenced structure definition '{ref_type_info.targetProfile[0]}' not found")
         return ref_profile.type
 
-    def generate_mapping(
-            self, module: str
-    ) -> list[CQLMapping]:
-        """
-        Generates the CQL mappings for the given module
-        :param module: Name of the module to generate the mapping for
-        :return: normalized term code CQL mapping
-        """
-        criterion_defs = self._load_criterion_definitions(module)
-        mappings = []
-        for criterion_def in criterion_defs:
-            _logger.info(f"Generating CQL mapping for criterion '{criterion_def.name}'")
-            mappings.append(self.generate_cql_mapping(criterion_def))
-        return mappings
+    def _generate_attribute_mapping(
+            self, criterion_def: CriterionDefinition
+    ) -> list[CQLAttributeSearchParameter]:
+        params = []
+        struct_def = self.__package_manager.find_struct_def(criterion_def.definition_source.structure_definition)
+        for criterion_attr in criterion_def.attributes:
+            chain = self.__fp_resolver.resolve_path(struct_def, criterion_attr.definition.expression)
+            # TODO: Switch over to appropriate term code or just attribute name
+            attribute_key = TermCode(
+                system=_CRIT_ATTR_KEY_SYSTEM,
+                code=criterion_attr.name,
+                display=criterion_attr.name
+            )
+            if criterion_attr.type == "reference":
+                attribute_types = {"Reference"}
+                reference_target_type = self._get_reference_type(chain)
+            else:
+                _, opt_elem_def_types = select_element_compatible_with_cql_operations(chain[-1][1])
+                attribute_types = {CQL_TYPES_TO_VALUE_TYPES[t] for t in opt_elem_def_types}
+                reference_target_type = None
+            attribute_fhir_path = _cql_path_for_attribute(chain)
+            cards = _aggregate_cardinality_of_element_chain(
+                chain
+            )
+            params.append(CQLAttributeSearchParameter(
+                types=attribute_types,
+                key=attribute_key,
+                path=attribute_fhir_path,
+                cardinality=cards,
+                referenceTargetType=reference_target_type
+            ))
+        return params
 
     def generate_cql_mapping(
             self, criterion_def: CriterionDefinition
@@ -267,17 +291,16 @@ class CQLMappingGenerator(object):
         # Construct only since keys are added later (key expansion)
         cql_mapping = CQLMapping.model_construct(name=f"{criterion_def.module}.{criterion_def.name}")
         struct_def = self.__package_manager.find_struct_def(criterion_def.definition_source.structure_definition)
-        if crit_identifier := criterion_def.identifier:
-            # TODO: Temporary fix by filtering out CDS Medication querying metadata since they receive special
-            #       treatment in the CCTB CQL translation logic. This should not be handled by the generator. Instead
-            #       the criterion definition and mapping should be able to express this handling by themselves
-            if (
-                    not crit_identifier.type == "fixed"
-                    and not self._is_primary_path(
+        # TODO: Temporary fix by filtering out CDS Medication querying metadata since they receive special
+        #       treatment in the CCTB CQL translation logic. This should not be handled by the generator. Instead
+        #       the criterion definition and mapping should be able to express this handling by themselves
+        if (crit_identifier := criterion_def.identifier) and (
+                    crit_identifier.type != "fixed"
+                    and not _is_primary_path(
                 struct_def.type,
                 crit_identifier.definition.expression.split(".", maxsplit=1)[-1],
             )
-                    and not criterion_def.module == "Medikation"
+                    and criterion_def.module != "Medikation"
             ):
                 chain = self.__fp_resolver.resolve_path(struct_def, crit_identifier.definition.expression)
                 struct_def, elem_def = chain[-1]
@@ -302,7 +325,6 @@ class CQLMappingGenerator(object):
                 cql_mapping.termCode = CQLTypeParameter(
                     path=term_code_fhir_path, types=types, cardinality=card
                 )
-
         if crit_value := criterion_def.value:
             chain = self.__fp_resolver.resolve_path(struct_def, crit_value.definition.expression)
             struct_def, elem_def = chain[-1]
@@ -355,38 +377,20 @@ class CQLMappingGenerator(object):
 
         return cql_mapping
 
-    def _generate_attribute_mapping(
-            self, criterion_def: CriterionDefinition
-    ) -> list[CQLAttributeSearchParameter]:
-        params = []
-        struct_def = self.__package_manager.find_struct_def(criterion_def.definition_source.structure_definition)
-        for criterion_attr in criterion_def.attributes:
-            chain = self.__fp_resolver.resolve_path(struct_def, criterion_attr.definition.expression)
-            # TODO: Switch over to appropriate term code or just attribute name
-            attribute_key = TermCode(
-                system=_CRIT_ATTR_KEY_SYSTEM,
-                code=criterion_attr.name,
-                display=criterion_attr.name
-            )
-            if criterion_attr.type == "reference":
-                attribute_types = {"Reference"}
-                reference_target_type = self._get_reference_type(chain)
-            else:
-                _, opt_elem_def_types = select_element_compatible_with_cql_operations(chain[-1][1])
-                attribute_types = {CQL_TYPES_TO_VALUE_TYPES[t] for t in opt_elem_def_types}
-                reference_target_type = None
-            attribute_fhir_path = _cql_path_for_attribute(chain)
-            cards = _aggregate_cardinality_of_element_chain(
-                chain
-            )
-            params.append(CQLAttributeSearchParameter(
-                types=attribute_types,
-                key=attribute_key,
-                path=attribute_fhir_path,
-                cardinality=cards,
-                referenceTargetType=reference_target_type
-            ))
-        return params
+    def generate_mapping(
+            self, module: str
+    ) -> list[CQLMapping]:
+        """
+        Generates the CQL mappings for the given module
+        :param module: Name of the module to generate the mapping for
+        :return: normalized term code CQL mapping
+        """
+        criterion_defs = self._load_criterion_definitions(module)
+        mappings = []
+        for criterion_def in criterion_defs:
+            _logger.info(f"Generating CQL mapping for criterion '{criterion_def.name}'")
+            mappings.append(self.generate_cql_mapping(criterion_def))
+        return mappings
 
 
 def generate_cql_mapping(project: Project, modules: list[str] | None = None):

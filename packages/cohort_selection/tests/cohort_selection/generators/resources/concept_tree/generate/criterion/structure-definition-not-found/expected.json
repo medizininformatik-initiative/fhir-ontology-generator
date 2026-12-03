@@ -1,0 +1,6 @@
+{
+  "error": {
+    "type": "ConceptTreeGenerationError",
+    "message": "Structure definition 'http://example.org/fhir/StructureDefinition/unknown' of criterion 'crit' not found"
+  }
+}

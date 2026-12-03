@@ -1,0 +1,57 @@
+{
+  "result": [
+    "http://example.org/fhir/ValueSet/vs-h-partial|1.0.0"
+  ],
+  "trees": [
+    {
+      "identifier": "http://example.org/fhir/ValueSet/vs-h-partial|1.0.0",
+      "valueSet": "http://example.org/fhir/ValueSet/vs-h-partial|1.0.0",
+      "trees": {
+        "http://example.org/fhir/CodeSystem/cs-h|1.0.0": {
+          "system": "http://example.org/fhir/CodeSystem/cs-h",
+          "version": "1.0.0",
+          "entries": [
+            {
+              "code": "h1",
+              "children": [
+                "h111",
+                "h3"
+              ]
+            },
+            {
+              "code": "h111",
+              "parents": [
+                "h1"
+              ]
+            },
+            {
+              "code": "h3",
+              "parents": [
+                "h1"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "closureRequests": [
+    [
+      {
+        "system": "http://example.org/fhir/CodeSystem/cs-h",
+        "version": "1.0.0",
+        "code": "h1"
+      },
+      {
+        "system": "http://example.org/fhir/CodeSystem/cs-h",
+        "version": "1.0.0",
+        "code": "h111"
+      },
+      {
+        "system": "http://example.org/fhir/CodeSystem/cs-h",
+        "version": "1.0.0",
+        "code": "h3"
+      }
+    ]
+  ]
+}

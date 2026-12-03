@@ -1,0 +1,16 @@
+name: crit
+context:
+  system: http://example.org/fhir/CodeSystem/context
+  code: test
+  display: Test
+module: Test
+definitionSource:
+  structureDefinition: http://example.org/fhir/StructureDefinition/condition
+identifier:
+  type: fixed
+  definition:
+  - system: http://example.org/fhir/CodeSystem/cs
+    code: c1
+value:
+  type: concept
+  definition: Condition.note

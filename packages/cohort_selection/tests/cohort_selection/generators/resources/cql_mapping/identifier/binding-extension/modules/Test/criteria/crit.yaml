@@ -1,0 +1,11 @@
+name: crit
+context:
+  system: http://example.org/fhir/CodeSystem/context
+  code: test
+  display: Test
+module: Test
+definitionSource:
+  structureDefinition: http://example.org/fhir/StructureDefinition/condition
+identifier:
+  type: binding
+  definition: Condition.extension.slice(%profile, 'coded').value

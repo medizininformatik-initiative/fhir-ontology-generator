@@ -1,0 +1,15 @@
+{
+  "result": [
+    {
+      "name": "Test.crit",
+      "resourceType": "Observation",
+      "value": {
+        "path": "component.value",
+        "types": [
+          "CodeableConcept"
+        ],
+        "cardinality": "many"
+      }
+    }
+  ]
+}

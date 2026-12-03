@@ -1,0 +1,35 @@
+{
+  "resourceType": "StructureDefinition",
+  "url": "http://example.org/fhir/StructureDefinition/coding-fixed-coding",
+  "name": "CodingFixedCoding",
+  "status": "draft",
+  "kind": "resource",
+  "abstract": false,
+  "type": "Encounter",
+  "derivation": "constraint",
+  "snapshot": {
+    "element": [
+      {
+        "id": "Encounter",
+        "path": "Encounter",
+        "min": 0,
+        "max": "*"
+      },
+      {
+        "id": "Encounter.class",
+        "path": "Encounter.class",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Coding"
+          }
+        ],
+        "fixedCoding": {
+          "system": "http://example.org/fhir/CodeSystem/cs-a",
+          "code": "a1"
+        }
+      }
+    ]
+  }
+}

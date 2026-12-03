@@ -1,0 +1,5 @@
+{
+  "structureDefinition": "http://example.org/fhir/StructureDefinition/codeable_concept-sliced",
+  "identifier": "test.crit.attr",
+  "expression": "Observation.category"
+}

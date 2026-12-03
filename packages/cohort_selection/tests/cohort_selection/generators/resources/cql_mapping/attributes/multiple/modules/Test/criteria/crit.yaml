@@ -1,0 +1,23 @@
+name: crit
+context:
+  system: http://example.org/fhir/CodeSystem/context
+  code: test
+  display: Test
+module: Test
+definitionSource:
+  structureDefinition: http://example.org/fhir/StructureDefinition/condition
+identifier:
+  type: fixed
+  definition:
+  - system: http://example.org/fhir/CodeSystem/cs
+    code: c1
+attributes:
+- name: severity
+  type: concept
+  definition: Condition.severity
+- name: bodySite
+  type: concept
+  definition: Condition.bodySite
+- name: subject
+  type: reference
+  definition: Condition.subject

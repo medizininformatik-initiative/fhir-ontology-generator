@@ -1,0 +1,22 @@
+{
+  "result": [
+    {
+      "name": "Test.crit",
+      "resourceType": "Condition",
+      "attributes": [
+        {
+          "key": {
+            "system": "http://hl7.org/fhir/StructureDefinition",
+            "code": "bodySite",
+            "display": "bodySite"
+          },
+          "types": [
+            "Coding"
+          ],
+          "path": "bodySite",
+          "cardinality": "many"
+        }
+      ]
+    }
+  ]
+}

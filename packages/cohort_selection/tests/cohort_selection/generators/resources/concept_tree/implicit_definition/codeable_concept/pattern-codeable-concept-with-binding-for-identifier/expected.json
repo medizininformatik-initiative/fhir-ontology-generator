@@ -1,0 +1,19 @@
+{
+  "result": [
+    "test.crit.$identifier"
+  ],
+  "trees": [
+    {
+      "identifier": "test.crit.$identifier",
+      "trees": {
+        "http://example.org/fhir/CodeSystem/cs-a|2.0.0": {
+          "system": "http://example.org/fhir/CodeSystem/cs-a",
+          "version": "2.0.0",
+          "entries": [
+            "a2"
+          ]
+        }
+      }
+    }
+  ]
+}

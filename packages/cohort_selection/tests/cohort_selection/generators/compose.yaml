@@ -1,0 +1,20 @@
+services:
+  terminology-server:
+    image: "samply/blaze:1.14.0@sha256:fdfc93c77458b26dbfbc2cdc2cef60e285ae3870253c6aa62b783999f15c7200"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx4g"
+      DB_BLOCK_CACHE_SIZE: "2048"
+      ENABLE_TERMINOLOGY_SERVICE: true
+    ports:
+      - "8080:8080"
+    volumes:
+      - "terminology-data:/app/data"
+    healthcheck:
+      test: [ "CMD", "wget", "--spider", "http://localhost:8080/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  terminology-data:

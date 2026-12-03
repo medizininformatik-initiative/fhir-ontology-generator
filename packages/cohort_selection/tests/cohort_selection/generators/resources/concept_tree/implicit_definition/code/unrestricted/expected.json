@@ -1,0 +1,6 @@
+{
+  "error": {
+    "type": "ConceptTreeGenerationError",
+    "message": "Failed to determine sufficient restrictions"
+  }
+}

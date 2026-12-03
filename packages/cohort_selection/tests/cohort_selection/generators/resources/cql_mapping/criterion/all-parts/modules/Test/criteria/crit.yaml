@@ -1,0 +1,22 @@
+name: crit
+context:
+  system: http://example.org/fhir/CodeSystem/context
+  code: test
+  display: Test
+module: Test
+definitionSource:
+  structureDefinition: http://example.org/fhir/StructureDefinition/observation
+identifier:
+  type: binding
+  definition: Observation.category
+timeRestriction: Observation.effective
+value:
+  type: concept
+  definition: Observation.value
+attributes:
+- name: method
+  type: concept
+  definition: Observation.method
+- name: focus
+  type: reference
+  definition: Observation.focus

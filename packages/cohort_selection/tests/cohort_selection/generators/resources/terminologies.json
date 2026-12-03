@@ -1,0 +1,466 @@
+{
+  "resourceType": "Bundle",
+  "type": "transaction",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "ValueSet",
+        "id": "vs-example-composed",
+        "url": "http://example.org/fhir/ValueSet/example-composed",
+        "version": "1.0.0",
+        "status": "active",
+        "experimental": true,
+        "compose": {
+          "include": [
+            {
+              "system": "http://snomed.info/sct",
+              "concept": [
+                {
+                  "code": "73211009",
+                  "display": "Diabetes mellitus"
+                },
+                {
+                  "code": "46635009",
+                  "display": "Diabetes mellitus type 1"
+                },
+                {
+                  "code": "44054006",
+                  "display": "Diabetes mellitus type 2"
+                }
+              ]
+            },
+            {
+              "system": "http://hl7.org/fhir/sid/icd-10-cm",
+              "concept": [
+                {
+                  "code": "E10",
+                  "display": "Type 1 diabetes mellitus"
+                },
+                {
+                  "code": "E11",
+                  "display": "Type 2 diabetes mellitus"
+                }
+              ]
+            },
+            {
+              "system": "http://hl7.org/fhir/sid/icd-10-cm",
+              "filter": [
+                {
+                  "property": "concept",
+                  "op": "is-a",
+                  "value": "E13"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "ValueSet"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "ValueSet",
+        "id": "vs-example-composed-vs",
+        "url": "http://example.org/fhir/ValueSet/example-composed-vs",
+        "version": "1.0.0",
+        "status": "active",
+        "experimental": true,
+        "compose": {
+          "include": [
+            {
+              "valueSet": "http://example.org/fhir/ValueSet/example-expanded|1.0.0"
+            },
+            {
+              "valueSet": "http://example.org/fhir/ValueSet/example-composed|1.0.0"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "ValueSet"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "ValueSet",
+        "id": "vs-example-expanded",
+        "url": "http://example.org/fhir/ValueSet/example-expanded",
+        "version": "1.0.0",
+        "status": "active",
+        "experimental": true,
+        "expansion": {
+          "timestamp": "2000-01-01T00:00:00Z",
+          "contains": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "73211009",
+              "display": "Diabetes mellitus"
+            },
+            {
+              "system": "http://snomed.info/sct",
+              "code": "46635009",
+              "display": "Diabetes mellitus type 1"
+            },
+            {
+              "system": "http://snomed.info/sct",
+              "code": "44054006",
+              "display": "Diabetes mellitus type 2"
+            },
+            {
+              "system": "http://hl7.org/fhir/sid/icd-10-cm",
+              "code": "E10",
+              "display": "Type 1 diabetes mellitus"
+            },
+            {
+              "system": "http://hl7.org/fhir/sid/icd-10-cm",
+              "code": "E11",
+              "display": "Type 2 diabetes mellitus"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "ValueSet"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "CodeSystem",
+        "id": "cs-a-1.0.0",
+        "url": "http://example.org/fhir/CodeSystem/cs-a",
+        "version": "1.0.0",
+        "status": "active",
+        "experimental": true,
+        "content": "complete",
+        "concept": [
+          {
+            "code": "a1",
+            "display": "A1"
+          },
+          {
+            "code": "a2",
+            "display": "A2"
+          },
+          {
+            "code": "a3",
+            "display": "A3"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "CodeSystem"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "CodeSystem",
+        "id": "cs-a-2.0.0",
+        "url": "http://example.org/fhir/CodeSystem/cs-a",
+        "version": "2.0.0",
+        "status": "active",
+        "experimental": true,
+        "content": "complete",
+        "concept": [
+          {
+            "code": "a1",
+            "display": "A1"
+          },
+          {
+            "code": "a2",
+            "display": "A2"
+          },
+          {
+            "code": "a3",
+            "display": "A3"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "CodeSystem"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "CodeSystem",
+        "id": "cs-b-1.0.0",
+        "url": "http://example.org/fhir/CodeSystem/cs-b",
+        "version": "1.0.0",
+        "status": "active",
+        "experimental": true,
+        "content": "complete",
+        "concept": [
+          {
+            "code": "b1",
+            "display": "B1"
+          },
+          {
+            "code": "b2",
+            "display": "B2"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "CodeSystem"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "ValueSet",
+        "id": "vs-a",
+        "url": "http://example.org/fhir/ValueSet/vs-a",
+        "version": "1.0.0",
+        "status": "active",
+        "experimental": true,
+        "compose": {
+          "include": [
+            {
+              "system": "http://example.org/fhir/CodeSystem/cs-a",
+              "concept": [
+                {
+                  "code": "a1"
+                },
+                {
+                  "code": "a2"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "ValueSet"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "ValueSet",
+        "id": "vs-b",
+        "url": "http://example.org/fhir/ValueSet/vs-b",
+        "version": "1.0.0",
+        "status": "active",
+        "experimental": true,
+        "compose": {
+          "include": [
+            {
+              "system": "http://example.org/fhir/CodeSystem/cs-b"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "ValueSet"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "ValueSet",
+        "id": "vs-ab",
+        "url": "http://example.org/fhir/ValueSet/vs-ab",
+        "version": "1.0.0",
+        "status": "active",
+        "experimental": true,
+        "compose": {
+          "include": [
+            {
+              "system": "http://example.org/fhir/CodeSystem/cs-a",
+              "concept": [
+                {
+                  "code": "a3"
+                }
+              ]
+            },
+            {
+              "system": "http://example.org/fhir/CodeSystem/cs-b",
+              "concept": [
+                {
+                  "code": "b1"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "ValueSet"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "CodeSystem",
+        "id": "cs-h-1.0.0",
+        "url": "http://example.org/fhir/CodeSystem/cs-h",
+        "version": "1.0.0",
+        "status": "active",
+        "experimental": true,
+        "content": "complete",
+        "hierarchyMeaning": "is-a",
+        "property": [
+          {
+            "code": "parent",
+            "uri": "http://hl7.org/fhir/concept-properties#parent",
+            "type": "code"
+          }
+        ],
+        "concept": [
+          {
+            "code": "h1",
+            "display": "H1"
+          },
+          {
+            "code": "h11",
+            "display": "H11",
+            "property": [
+              {
+                "code": "parent",
+                "valueCode": "h1"
+              }
+            ]
+          },
+          {
+            "code": "h111",
+            "display": "H111",
+            "property": [
+              {
+                "code": "parent",
+                "valueCode": "h11"
+              }
+            ]
+          },
+          {
+            "code": "h12",
+            "display": "H12",
+            "property": [
+              {
+                "code": "parent",
+                "valueCode": "h1"
+              }
+            ]
+          },
+          {
+            "code": "h2",
+            "display": "H2"
+          },
+          {
+            "code": "h3",
+            "display": "H3",
+            "property": [
+              {
+                "code": "parent",
+                "valueCode": "h12"
+              },
+              {
+                "code": "parent",
+                "valueCode": "h2"
+              }
+            ]
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "CodeSystem"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "ValueSet",
+        "id": "vs-h",
+        "url": "http://example.org/fhir/ValueSet/vs-h",
+        "version": "1.0.0",
+        "status": "active",
+        "experimental": true,
+        "compose": {
+          "include": [
+            {
+              "system": "http://example.org/fhir/CodeSystem/cs-h"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "ValueSet"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "ValueSet",
+        "id": "vs-h-partial",
+        "url": "http://example.org/fhir/ValueSet/vs-h-partial",
+        "version": "1.0.0",
+        "status": "active",
+        "experimental": true,
+        "compose": {
+          "include": [
+            {
+              "system": "http://example.org/fhir/CodeSystem/cs-h",
+              "concept": [
+                {
+                  "code": "h1"
+                },
+                {
+                  "code": "h111"
+                },
+                {
+                  "code": "h3"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "ValueSet"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "ValueSet",
+        "id": "vs-h-mixed",
+        "url": "http://example.org/fhir/ValueSet/vs-h-mixed",
+        "version": "1.0.0",
+        "status": "active",
+        "experimental": true,
+        "compose": {
+          "include": [
+            {
+              "system": "http://example.org/fhir/CodeSystem/cs-h",
+              "concept": [
+                {
+                  "code": "h11"
+                },
+                {
+                  "code": "h111"
+                }
+              ]
+            },
+            {
+              "system": "http://example.org/fhir/CodeSystem/cs-b",
+              "concept": [
+                {
+                  "code": "b1"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "ValueSet"
+      }
+    }
+  ]
+}

@@ -1,8 +1,7 @@
 import re
 
+from dataportal_generator.common.util.collections import first
 from fhir.resources.R4B.parameters import Parameters
-
-from common.util.collections import first
 
 
 def canonical_of(url: str, version: str | None = None) -> str:
@@ -20,7 +19,7 @@ def split_canonical(canonical: str) -> tuple[str, str | None]:
     return split[0], split[1] if len(split) > 1 else None
 
 
-def extract_designation(parameters: Parameters, language: str, fuzzy=True) -> str | None:
+def extract_designation(parameters: Parameters, language: str, fuzzy: bool = True) -> str | None:
     """
     Helper function for extracting language code specific designation display value from `Parameters` resource
     :param parameters: `Parameters` resource to extract display value from
@@ -46,6 +45,7 @@ def extract_designation(parameters: Parameters, language: str, fuzzy=True) -> st
                 if fuzzy
                 else (language == designation_language)
             )
+            # TODO: Should we keep the use code filtering?
             if matches and (
                 use_code == "display" or use_code == "preferredForLanguage"
             ):

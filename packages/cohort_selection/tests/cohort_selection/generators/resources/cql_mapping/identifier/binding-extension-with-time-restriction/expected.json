@@ -1,0 +1,23 @@
+{
+  "result": [
+    {
+      "name": "Test.crit",
+      "resourceType": "Condition",
+      "termCode": {
+        "path": "extension.value[x]",
+        "types": [
+          "CodeableConcept"
+        ],
+        "cardinality": "many"
+      },
+      "timeRestriction": {
+        "path": "recordedDate",
+        "types": [
+          "dateTime"
+        ],
+        "cardinality": "single"
+      }
+    }
+  ],
+  "xfail": "generate_cql_mapping resolves the time restriction (and value) in the structure definition the identifier element is defined in instead of the criterion's structure definition"
+}

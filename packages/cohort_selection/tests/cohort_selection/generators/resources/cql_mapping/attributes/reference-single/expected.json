@@ -1,0 +1,23 @@
+{
+  "result": [
+    {
+      "name": "Test.crit",
+      "resourceType": "Observation",
+      "attributes": [
+        {
+          "key": {
+            "system": "http://hl7.org/fhir/StructureDefinition",
+            "code": "subject",
+            "display": "subject"
+          },
+          "types": [
+            "Reference"
+          ],
+          "path": "subject",
+          "cardinality": "single",
+          "referenceTargetType": "Patient"
+        }
+      ]
+    }
+  ]
+}

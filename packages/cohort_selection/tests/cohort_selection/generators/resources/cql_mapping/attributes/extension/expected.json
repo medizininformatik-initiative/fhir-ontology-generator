@@ -1,0 +1,23 @@
+{
+  "result": [
+    {
+      "name": "Test.crit",
+      "resourceType": "Condition",
+      "attributes": [
+        {
+          "key": {
+            "system": "http://hl7.org/fhir/StructureDefinition",
+            "code": "coded",
+            "display": "coded"
+          },
+          "types": [
+            "Coding"
+          ],
+          "path": "extension.value",
+          "cardinality": "many"
+        }
+      ]
+    }
+  ],
+  "skip": "Not yet implemented. Requires static filtering"
+}

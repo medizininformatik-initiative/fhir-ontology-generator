@@ -1,0 +1,6 @@
+{
+  "error": {
+    "type": "ConceptTreeGenerationError",
+    "message": "has to support exactly one of the data types"
+  }
+}

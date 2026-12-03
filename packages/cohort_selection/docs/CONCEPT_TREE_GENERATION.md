@@ -21,7 +21,7 @@ a file at the end of the generation process. The following steps are dependent o
 ## Entry point
 
 ```python
-from dataportal_generator.cohort_selection.core.generators.concept_tree import generate_concept_trees
+from cohort_selection import generate_concept_trees
 from dataportal_generator.common.model.project import Project
 
 project = Project(path="example/example-project")

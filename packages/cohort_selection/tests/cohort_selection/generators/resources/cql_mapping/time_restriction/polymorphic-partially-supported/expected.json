@@ -1,0 +1,16 @@
+{
+  "result": [
+    {
+      "name": "Test.crit",
+      "resourceType": "Condition",
+      "timeRestriction": {
+        "path": "onset",
+        "types": [
+          "Period",
+          "dateTime"
+        ],
+        "cardinality": "single"
+      }
+    }
+  ]
+}

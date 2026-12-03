@@ -3,7 +3,7 @@ import os.path
 from collections.abc import Mapping
 from functools import cached_property
 from pathlib import Path
-from typing import Annotated, TypeVar
+from typing import TYPE_CHECKING, Annotated, TypeVar
 
 import dotenv
 import tomllib
@@ -23,6 +23,10 @@ from dataportal_generator.common.log.functions import configure_logging, get_log
 from dataportal_generator.common.model.fhir.nav_structure_definition import (
     NavStructureDefinition,
 )
+
+if TYPE_CHECKING:
+    # Import only for type checking since the designation module depends on the terminology source of the project
+    from dataportal_generator.common.designation import DesignationProvider
 
 _logger = get_logger(__name__)
 
@@ -242,3 +246,15 @@ class Project(ProjectDir):
         :return: ``TerminologySource`` instance
         """
         return TerminologySource(self)
+
+    @cached_property
+    def designations(self) -> "DesignationProvider":
+        """
+        Returns a ``DesignationProvider`` instance for the project, supplying designations of code system concepts
+        retrieved from the project's terminology source and cached @ ``<project>/.cache/terminology/designations.sqlite``
+
+        :return: ``DesignationProvider`` instance
+        """
+        from dataportal_generator.common.designation import DesignationProvider
+
+        return DesignationProvider.from_project(self)

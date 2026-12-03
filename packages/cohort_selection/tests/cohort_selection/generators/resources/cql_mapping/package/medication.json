@@ -1,0 +1,83 @@
+{
+  "resourceType": "StructureDefinition",
+  "url": "http://example.org/fhir/StructureDefinition/medication",
+  "name": "Medication",
+  "status": "draft",
+  "kind": "resource",
+  "abstract": false,
+  "type": "Medication",
+  "derivation": "constraint",
+  "snapshot": {
+    "element": [
+      {
+        "id": "Medication",
+        "path": "Medication",
+        "min": 0,
+        "max": "*",
+        "base": {
+          "path": "Medication",
+          "min": 0,
+          "max": "*"
+        }
+      },
+      {
+        "id": "Medication.code",
+        "path": "Medication.code",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "Medication.code",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "CodeableConcept"
+          }
+        ]
+      },
+      {
+        "id": "Medication.code.coding",
+        "path": "Medication.code.coding",
+        "min": 0,
+        "max": "*",
+        "base": {
+          "path": "CodeableConcept.coding",
+          "min": 0,
+          "max": "*"
+        },
+        "type": [
+          {
+            "code": "Coding"
+          }
+        ],
+        "slicing": {
+          "discriminator": [
+            {
+              "type": "pattern",
+              "path": "$this"
+            }
+          ],
+          "rules": "open"
+        }
+      },
+      {
+        "id": "Medication.code.coding:atc",
+        "path": "Medication.code.coding",
+        "sliceName": "atc",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "CodeableConcept.coding",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "Coding"
+          }
+        ]
+      }
+    ]
+  }
+}

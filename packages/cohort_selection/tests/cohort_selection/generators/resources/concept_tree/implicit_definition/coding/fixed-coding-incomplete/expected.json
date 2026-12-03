@@ -1,0 +1,6 @@
+{
+  "error": {
+    "type": "ValueError",
+    "message": "is incomplete (system and code are required)"
+  }
+}

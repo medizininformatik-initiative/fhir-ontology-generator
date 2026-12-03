@@ -1,0 +1,11 @@
+name: crit
+context:
+  system: http://example.org/fhir/CodeSystem/context
+  code: test
+  display: Test
+module: Test
+definitionSource:
+  structureDefinition: http://example.org/fhir/StructureDefinition/encounter
+identifier:
+  type: binding
+  definition: Encounter.serviceType.coding.slice(%profile, 'fab')

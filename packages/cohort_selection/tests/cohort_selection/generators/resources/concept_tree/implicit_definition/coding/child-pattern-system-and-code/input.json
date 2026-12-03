@@ -1,0 +1,5 @@
+{
+  "structureDefinition": "http://example.org/fhir/StructureDefinition/coding-child-pattern-system-and-code",
+  "identifier": "test.crit.attr",
+  "expression": "Encounter.class"
+}

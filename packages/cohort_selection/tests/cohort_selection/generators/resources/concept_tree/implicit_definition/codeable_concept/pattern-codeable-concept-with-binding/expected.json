@@ -1,0 +1,34 @@
+{
+  "result": [
+    "http://example.org/fhir/ValueSet/vs-b|1.0.0",
+    "test.crit.attr"
+  ],
+  "trees": [
+    {
+      "identifier": "http://example.org/fhir/ValueSet/vs-b|1.0.0",
+      "valueSet": "http://example.org/fhir/ValueSet/vs-b|1.0.0",
+      "trees": {
+        "http://example.org/fhir/CodeSystem/cs-b|1.0.0": {
+          "system": "http://example.org/fhir/CodeSystem/cs-b",
+          "version": "1.0.0",
+          "entries": [
+            "b1",
+            "b2"
+          ]
+        }
+      }
+    },
+    {
+      "identifier": "test.crit.attr",
+      "trees": {
+        "http://example.org/fhir/CodeSystem/cs-a|2.0.0": {
+          "system": "http://example.org/fhir/CodeSystem/cs-a",
+          "version": "2.0.0",
+          "entries": [
+            "a2"
+          ]
+        }
+      }
+    }
+  ]
+}

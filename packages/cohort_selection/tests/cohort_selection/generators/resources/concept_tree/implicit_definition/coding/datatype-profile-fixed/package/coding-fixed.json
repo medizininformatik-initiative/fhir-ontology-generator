@@ -1,0 +1,44 @@
+{
+  "resourceType": "StructureDefinition",
+  "url": "http://example.org/fhir/StructureDefinition/coding-fixed",
+  "name": "CodingFixed",
+  "status": "draft",
+  "kind": "complex-type",
+  "abstract": false,
+  "type": "Coding",
+  "derivation": "constraint",
+  "snapshot": {
+    "element": [
+      {
+        "id": "Coding",
+        "path": "Coding",
+        "min": 0,
+        "max": "*"
+      },
+      {
+        "id": "Coding.system",
+        "path": "Coding.system",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ],
+        "fixedUri": "http://example.org/fhir/CodeSystem/cs-a"
+      },
+      {
+        "id": "Coding.code",
+        "path": "Coding.code",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "code"
+          }
+        ],
+        "fixedCode": "a1"
+      }
+    ]
+  }
+}

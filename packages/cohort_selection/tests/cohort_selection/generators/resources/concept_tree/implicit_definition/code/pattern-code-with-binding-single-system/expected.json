@@ -1,0 +1,19 @@
+{
+  "result": [
+    "test.crit.attr"
+  ],
+  "trees": [
+    {
+      "identifier": "test.crit.attr",
+      "trees": {
+        "http://example.org/fhir/CodeSystem/cs-b|1.0.0": {
+          "system": "http://example.org/fhir/CodeSystem/cs-b",
+          "version": "1.0.0",
+          "entries": [
+            "b1"
+          ]
+        }
+      }
+    }
+  ]
+}

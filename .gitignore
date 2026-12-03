@@ -47,6 +47,7 @@ test.py
 /dist/*
 /projects/*/logs
 /projects/*/output
+/projects/*/.cache
 /projects/*/input/**/dependencies
 
 # Build

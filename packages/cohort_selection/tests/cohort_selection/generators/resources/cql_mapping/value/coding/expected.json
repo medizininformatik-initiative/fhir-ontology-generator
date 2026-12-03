@@ -1,0 +1,15 @@
+{
+  "result": [
+    {
+      "name": "Test.crit",
+      "resourceType": "Encounter",
+      "value": {
+        "path": "class",
+        "types": [
+          "Coding"
+        ],
+        "cardinality": "single"
+      }
+    }
+  ]
+}

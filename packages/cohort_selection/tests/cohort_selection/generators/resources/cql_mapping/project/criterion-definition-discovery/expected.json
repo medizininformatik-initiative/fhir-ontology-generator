@@ -1,0 +1,37 @@
+{
+  "result": [
+    {
+      "name": "Test.a",
+      "resourceType": "Condition",
+      "timeRestriction": {
+        "path": "recordedDate",
+        "types": [
+          "dateTime"
+        ],
+        "cardinality": "single"
+      }
+    },
+    {
+      "name": "Test.b",
+      "resourceType": "Condition",
+      "timeRestriction": {
+        "path": "recordedDate",
+        "types": [
+          "dateTime"
+        ],
+        "cardinality": "single"
+      }
+    },
+    {
+      "name": "Test.c",
+      "resourceType": "Condition",
+      "timeRestriction": {
+        "path": "recordedDate",
+        "types": [
+          "dateTime"
+        ],
+        "cardinality": "single"
+      }
+    }
+  ]
+}

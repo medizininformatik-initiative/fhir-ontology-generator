@@ -1,0 +1,19 @@
+{
+  "name": "crit",
+  "module": "test",
+  "context": {
+    "system": "http://example.org/fhir/CodeSystem/context",
+    "code": "test"
+  },
+  "definitionSource": {
+    "structureDefinition": "http://example.org/fhir/StructureDefinition/observation-quantity"
+  },
+  "identifier": {
+    "type": "binding",
+    "definition": "Observation.code"
+  },
+  "value": {
+    "type": "quantity",
+    "definition": "Observation.value"
+  }
+}

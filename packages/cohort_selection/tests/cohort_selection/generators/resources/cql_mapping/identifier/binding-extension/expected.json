@@ -1,0 +1,16 @@
+{
+  "result": [
+    {
+      "name": "Test.crit",
+      "resourceType": "Condition",
+      "termCode": {
+        "path": "extension.value",
+        "types": [
+          "CodeableConcept"
+        ],
+        "cardinality": "many"
+      }
+    }
+  ],
+  "skip": "Not yet implemented. Requires static filtering"
+}

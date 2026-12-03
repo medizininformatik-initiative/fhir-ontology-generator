@@ -1,0 +1,8 @@
+{
+  "result": [
+    {
+      "name": "Medikation.crit",
+      "resourceType": "MedicationStatement"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "result": [
+    "http://example.org/fhir/ValueSet/vs-a|1.0.0"
+  ],
+  "trees": [
+    {
+      "identifier": "http://example.org/fhir/ValueSet/vs-a|1.0.0",
+      "valueSet": "http://example.org/fhir/ValueSet/vs-a|1.0.0",
+      "trees": {
+        "http://example.org/fhir/CodeSystem/cs-a|2.0.0": {
+          "system": "http://example.org/fhir/CodeSystem/cs-a",
+          "version": "2.0.0",
+          "entries": [
+            "a1",
+            "a2"
+          ]
+        }
+      }
+    }
+  ],
+  "warning": "has only very weak restrictions"
+}

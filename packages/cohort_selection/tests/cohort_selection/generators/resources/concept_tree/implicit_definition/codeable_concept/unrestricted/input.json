@@ -1,0 +1,5 @@
+{
+  "structureDefinition": "http://example.org/fhir/StructureDefinition/codeable_concept-unrestricted",
+  "identifier": "test.crit.attr",
+  "expression": "Observation.code"
+}

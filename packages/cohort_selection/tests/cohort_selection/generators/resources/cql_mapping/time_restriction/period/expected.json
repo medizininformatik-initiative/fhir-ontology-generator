@@ -1,0 +1,15 @@
+{
+  "result": [
+    {
+      "name": "Test.crit",
+      "resourceType": "Encounter",
+      "timeRestriction": {
+        "path": "period",
+        "types": [
+          "Period"
+        ],
+        "cardinality": "single"
+      }
+    }
+  ]
+}

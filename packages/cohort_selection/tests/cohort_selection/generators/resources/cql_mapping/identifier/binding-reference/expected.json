@@ -1,0 +1,16 @@
+{
+  "result": [
+    {
+      "name": "Test.crit",
+      "resourceType": "Observation",
+      "termCode": {
+        "path": "focus",
+        "types": [
+          "Reference"
+        ],
+        "cardinality": "many"
+      }
+    }
+  ],
+  "xfail": "Points to no coded-typed element"
+}

@@ -7,9 +7,14 @@ from pathlib import Path
 from typing_extensions import deprecated
 
 from dataportal_generator.cohort_selection.model.criterion import CriterionDefinition
-from dataportal_generator.cohort_selection.model.mapping.query_criterion import QueryCriterionMappingEntry
-from dataportal_generator.cohort_selection.util.io import load_criterion_definitions, load_concept_tree_group, \
-    load_criterion_mapping
+from dataportal_generator.cohort_selection.model.mapping.query_criterion import (
+    QueryCriterionMappingEntry,
+)
+from dataportal_generator.cohort_selection.util.io import (
+    load_criterion_definitions,
+    load_concept_tree_group,
+    load_criterion_mapping,
+)
 from dataportal_generator.common.log.functions import get_logger
 from dataportal_generator.common.model.project import Project
 from dataportal_generator.common.model.terminology import TermCode
@@ -71,7 +76,7 @@ def generate_query_criterion_link(project: Project):
     mapping entries. The generated mapping is stored in the project as a JSON file.
     :param project: Project instance to generate the mapping for
     """
-    _logger.info(f"Creating query criterion link for query language mappings")
+    _logger.info("Creating query criterion link for query language mappings")
     try:
         criterion_defs = load_criterion_definitions(project)
         with _json_list_file_writer(project.output.cohort_selection.mkdirs("mappings") / "query_criterion_link.json") as fd:
@@ -107,7 +112,7 @@ def generate_query_criterion_link(project: Project):
                     first = False
                 fd.write(context_entry.model_dump_json(exclude_none=True, exclude_unset=True))
     except Exception as x:
-        _logger.error(f"Failed to generate query criterion mapping", exc_info=True)
+        _logger.error("Failed to generate query criterion mapping", exc_info=True)
         raise QueryCriterionMappingGenerationError("Failed to generate query criterion mapping") from x
 
 

@@ -1,0 +1,5 @@
+{
+  "structureDefinition": "http://example.org/fhir/StructureDefinition/code-binding-required",
+  "identifier": "test.crit.attr",
+  "expression": "Observation.status"
+}

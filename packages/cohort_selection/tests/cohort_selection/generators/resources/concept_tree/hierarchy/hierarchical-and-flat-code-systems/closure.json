@@ -1,0 +1,23 @@
+{
+  "resourceType": "ConceptMap",
+  "status": "active",
+  "group": [
+    {
+      "source": "http://example.org/fhir/CodeSystem/cs-h",
+      "sourceVersion": "1.0.0",
+      "target": "http://example.org/fhir/CodeSystem/cs-h",
+      "targetVersion": "1.0.0",
+      "element": [
+        {
+          "code": "h111",
+          "target": [
+            {
+              "code": "h11",
+              "equivalence": "subsumes"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

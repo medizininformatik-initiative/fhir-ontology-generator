@@ -1,0 +1,15 @@
+{
+  "result": [
+    {
+      "name": "Test.crit",
+      "resourceType": "Observation",
+      "termCode": {
+        "path": "category",
+        "types": [
+          "CodeableConcept"
+        ],
+        "cardinality": "many"
+      }
+    }
+  ]
+}

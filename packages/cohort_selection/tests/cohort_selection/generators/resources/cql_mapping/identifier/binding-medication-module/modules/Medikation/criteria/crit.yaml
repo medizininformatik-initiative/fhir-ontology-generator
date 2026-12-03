@@ -1,0 +1,11 @@
+name: crit
+context:
+  system: http://example.org/fhir/CodeSystem/context
+  code: test
+  display: Test
+module: Medikation
+definitionSource:
+  structureDefinition: http://example.org/fhir/StructureDefinition/medication-statement
+identifier:
+  type: binding
+  definition: MedicationStatement.category

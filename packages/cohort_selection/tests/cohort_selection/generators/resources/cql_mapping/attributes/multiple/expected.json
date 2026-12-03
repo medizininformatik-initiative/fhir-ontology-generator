@@ -1,0 +1,47 @@
+{
+  "result": [
+    {
+      "name": "Test.crit",
+      "resourceType": "Condition",
+      "attributes": [
+        {
+          "key": {
+            "system": "http://hl7.org/fhir/StructureDefinition",
+            "code": "severity",
+            "display": "severity"
+          },
+          "types": [
+            "Coding"
+          ],
+          "path": "severity",
+          "cardinality": "single"
+        },
+        {
+          "key": {
+            "system": "http://hl7.org/fhir/StructureDefinition",
+            "code": "bodySite",
+            "display": "bodySite"
+          },
+          "types": [
+            "Coding"
+          ],
+          "path": "bodySite",
+          "cardinality": "many"
+        },
+        {
+          "key": {
+            "system": "http://hl7.org/fhir/StructureDefinition",
+            "code": "subject",
+            "display": "subject"
+          },
+          "types": [
+            "Reference"
+          ],
+          "path": "subject",
+          "cardinality": "single",
+          "referenceTargetType": "Patient"
+        }
+      ]
+    }
+  ]
+}

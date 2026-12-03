@@ -1,0 +1,23 @@
+{
+  "result": [
+    {
+      "name": "Test.crit",
+      "resourceType": "MedicationStatement",
+      "attributes": [
+        {
+          "key": {
+            "system": "http://hl7.org/fhir/StructureDefinition",
+            "code": "atc",
+            "display": "atc"
+          },
+          "types": [
+            "Coding"
+          ],
+          "path": "medication.ofType(Reference).resolve().code",
+          "cardinality": "single"
+        }
+      ]
+    }
+  ],
+  "skip": "Not yet implemented"
+}

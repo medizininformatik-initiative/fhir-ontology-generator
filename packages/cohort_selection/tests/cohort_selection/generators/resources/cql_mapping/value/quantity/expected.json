@@ -1,0 +1,15 @@
+{
+  "result": [
+    {
+      "name": "Test.crit",
+      "resourceType": "Observation",
+      "value": {
+        "path": "value",
+        "types": [
+          "Quantity"
+        ],
+        "cardinality": "single"
+      }
+    }
+  ]
+}

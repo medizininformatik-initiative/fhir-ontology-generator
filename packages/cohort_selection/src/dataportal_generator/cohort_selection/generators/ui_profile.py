@@ -1,24 +1,42 @@
-from collections.abc import Sequence
-from typing import Mapping
+from collections.abc import Mapping, Sequence
 
-from dataportal_generator.cohort_selection.model.concept_tree import CRITERION_VALUE_KEY, CRITERION_IDENTIFIER_KEY
-from dataportal_generator.cohort_selection.model.criterion import CriterionDefinition, CriterionAttribute
-from dataportal_generator.cohort_selection.model.ui import (
-    ValueDefinition,
-    UIProfile,
-    AttributeDefinition,
-    CriteriaSet,
-)
-from dataportal_generator.cohort_selection.util.fhir import split_canonical, extract_designation
-from dataportal_generator.cohort_selection.util.io import load_criterion_mapping, load_criterion_definitions
 from dataportal_generator.common.fhirpath.resolvers import FHIRPathResolver
 from dataportal_generator.common.log.functions import get_logger
-from dataportal_generator.common.model.fhir.nav_element_definition import NavElementDefinition
-from dataportal_generator.common.model.fhir.nav_structure_definition import NavStructureDefinition
-from dataportal_generator.common.model.localization import TranslationDisplayElement, Translation
+from dataportal_generator.common.model.fhir.nav_element_definition import (
+    NavElementDefinition,
+)
+from dataportal_generator.common.model.fhir.nav_structure_definition import (
+    NavStructureDefinition,
+)
+from dataportal_generator.common.model.localization import (
+    Translation,
+    TranslationDisplayElement,
+)
 from dataportal_generator.common.model.project import Project
-
 from dataportal_generator.common.model.terminology import TermCode
+
+from dataportal_generator.cohort_selection.model.concept_tree import (
+    CRITERION_IDENTIFIER_KEY,
+    CRITERION_VALUE_KEY,
+)
+from dataportal_generator.cohort_selection.model.criterion import (
+    CriterionAttribute,
+    CriterionDefinition,
+)
+from dataportal_generator.cohort_selection.model.ui import (
+    AttributeDefinition,
+    CriteriaSet,
+    UIProfile,
+    ValueDefinition,
+)
+from dataportal_generator.cohort_selection.util.fhir import (
+    extract_designation,
+    split_canonical,
+)
+from dataportal_generator.cohort_selection.util.io import (
+    load_criterion_definitions,
+    load_criterion_mapping,
+)
 
 _logger = get_logger(__name__)
 
@@ -123,7 +141,7 @@ class UIProfileGenerator:
         :return: UI profile
         """
         struct_def = self.__project.package_manager.find_struct_def(criterion_def.definition_source.structure_definition)
-        ui_profile = UIProfile(name=criterion_def.name)
+        ui_profile = UIProfile(name=f"{criterion_def.module}.{criterion_def.name}")
         ui_profile.timeRestrictionAllowed = _is_time_restriction_allowed(criterion_def)
         if criterion_def.value:
             ui_profile.valueDefinition = self._get_value_definition(
@@ -157,7 +175,7 @@ class UIProfileGenerator:
             if unit_code:
                 unit_display = unit_code
                 # The actual UCUM display value should be used instead of the code as the term code display value.
-                # However, resolution via the term server is not possible ATM due to nature of the UCUM code system
+                # However, resolution via the term server is not possible ATM due to the nature of the UCUM code system
                 if display_def_elem_def := q_def_elem_def.child("display"):
                     unit_display = display_def_elem_def.fixedString if display_def_elem_def.fixedString else display_def_elem_def.patternString
                 return [TermCode(system=_UCUM_SYSTEM, code=unit_code, display=unit_display)]
@@ -301,11 +319,10 @@ class UIProfileGenerator:
         elif attr_type == "reference":
             attribute_definition.referencedCriteriaSet = self._get_reference_criteria_set(attr_def_elem_def)
         elif attr_type == "composite":
-            raise NotImplementedError(f"Composite attribute type is not yet supported for criterion attributes")
+            raise NotImplementedError("Composite attribute type is not yet supported for criterion attributes")
         else:
             raise TypeError(f"Invalid attribute value type {attr_type!r}")
         return attribute_definition
-
 
     def _criteria_for_profiles(self, profile_urls: Sequence[str]) -> list[CriterionDefinition]:
         """
@@ -323,7 +340,6 @@ class UIProfileGenerator:
                 if crit_def.definition_source.structure_definition in all_profiles:
                     matching_crit_defs.append(crit_def)
         return matching_crit_defs
-
 
     def _get_reference_criteria_set(
         self, ref_def_elem_def: NavElementDefinition

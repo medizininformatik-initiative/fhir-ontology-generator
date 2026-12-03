@@ -1,0 +1,31 @@
+{
+  "name": "crit",
+  "module": "test",
+  "context": {
+    "system": "http://example.org/fhir/CodeSystem/context",
+    "code": "test"
+  },
+  "definitionSource": {
+    "structureDefinition": "http://example.org/fhir/StructureDefinition/observation-coded"
+  },
+  "identifier": {
+    "type": "binding",
+    "definition": "Observation.code"
+  },
+  "value": {
+    "type": "concept",
+    "definition": "Observation.value"
+  },
+  "attributes": [
+    {
+      "name": "bodySite",
+      "type": "concept",
+      "definition": "Observation.bodySite"
+    },
+    {
+      "name": "subject",
+      "type": "reference",
+      "definition": "Observation.subject"
+    }
+  ]
+}

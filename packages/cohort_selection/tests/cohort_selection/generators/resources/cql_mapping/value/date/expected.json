@@ -1,0 +1,15 @@
+{
+  "result": [
+    {
+      "name": "Test.crit",
+      "resourceType": "Patient",
+      "value": {
+        "path": "birthDate",
+        "types": [
+          "date"
+        ],
+        "cardinality": "single"
+      }
+    }
+  ]
+}

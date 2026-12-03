@@ -1,0 +1,22 @@
+{
+  "result": [
+    {
+      "name": "Test.crit",
+      "resourceType": "Observation",
+      "attributes": [
+        {
+          "key": {
+            "system": "http://hl7.org/fhir/StructureDefinition",
+            "code": "value",
+            "display": "value"
+          },
+          "types": [
+            "Quantity"
+          ],
+          "path": "value",
+          "cardinality": "single"
+        }
+      ]
+    }
+  ]
+}

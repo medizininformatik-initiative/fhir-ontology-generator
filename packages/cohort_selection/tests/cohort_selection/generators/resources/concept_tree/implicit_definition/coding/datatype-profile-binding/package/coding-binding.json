@@ -1,0 +1,46 @@
+{
+  "resourceType": "StructureDefinition",
+  "url": "http://example.org/fhir/StructureDefinition/coding-binding",
+  "name": "CodingBinding",
+  "status": "draft",
+  "kind": "complex-type",
+  "abstract": false,
+  "type": "Coding",
+  "derivation": "constraint",
+  "snapshot": {
+    "element": [
+      {
+        "id": "Coding",
+        "path": "Coding",
+        "min": 0,
+        "max": "*"
+      },
+      {
+        "id": "Coding.system",
+        "path": "Coding.system",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "uri"
+          }
+        ]
+      },
+      {
+        "id": "Coding.code",
+        "path": "Coding.code",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "code"
+          }
+        ],
+        "binding": {
+          "strength": "required",
+          "valueSet": "http://example.org/fhir/ValueSet/vs-b|1.0.0"
+        }
+      }
+    ]
+  }
+}

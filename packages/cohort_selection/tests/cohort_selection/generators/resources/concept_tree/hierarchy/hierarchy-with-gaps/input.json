@@ -1,0 +1,5 @@
+{
+  "structureDefinition": "http://example.org/fhir/StructureDefinition/hierarchy-hierarchy-with-gaps",
+  "identifier": "test.crit.attr",
+  "expression": "Observation.code"
+}

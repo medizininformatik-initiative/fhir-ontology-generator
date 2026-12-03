@@ -1,0 +1,5 @@
+{
+  "structureDefinition": "http://example.org/fhir/StructureDefinition/code-pattern-code-with-binding-single-system",
+  "identifier": "test.crit.attr",
+  "expression": "Observation.status"
+}

@@ -1,0 +1,38 @@
+{
+  "resourceType": "StructureDefinition",
+  "url": "http://example.org/fhir/StructureDefinition/coding-pattern-coding-system-only-with-binding",
+  "name": "CodingPatternCodingSystemOnlyWithBinding",
+  "status": "draft",
+  "kind": "resource",
+  "abstract": false,
+  "type": "Encounter",
+  "derivation": "constraint",
+  "snapshot": {
+    "element": [
+      {
+        "id": "Encounter",
+        "path": "Encounter",
+        "min": 0,
+        "max": "*"
+      },
+      {
+        "id": "Encounter.class",
+        "path": "Encounter.class",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Coding"
+          }
+        ],
+        "patternCoding": {
+          "system": "http://example.org/fhir/CodeSystem/cs-a"
+        },
+        "binding": {
+          "strength": "required",
+          "valueSet": "http://example.org/fhir/ValueSet/vs-a|1.0.0"
+        }
+      }
+    ]
+  }
+}

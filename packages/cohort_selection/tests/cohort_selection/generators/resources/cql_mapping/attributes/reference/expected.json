@@ -1,0 +1,23 @@
+{
+  "result": [
+    {
+      "name": "Test.crit",
+      "resourceType": "Observation",
+      "attributes": [
+        {
+          "key": {
+            "system": "http://hl7.org/fhir/StructureDefinition",
+            "code": "focus",
+            "display": "focus"
+          },
+          "types": [
+            "Reference"
+          ],
+          "path": "focus",
+          "cardinality": "many",
+          "referenceTargetType": "Condition"
+        }
+      ]
+    }
+  ]
+}

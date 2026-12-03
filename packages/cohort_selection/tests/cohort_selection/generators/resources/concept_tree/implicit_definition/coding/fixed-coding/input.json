@@ -1,0 +1,5 @@
+{
+  "structureDefinition": "http://example.org/fhir/StructureDefinition/coding-fixed-coding",
+  "identifier": "test.crit.attr",
+  "expression": "Encounter.class"
+}

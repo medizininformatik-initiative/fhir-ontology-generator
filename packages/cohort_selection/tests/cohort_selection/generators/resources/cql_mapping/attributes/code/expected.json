@@ -1,0 +1,22 @@
+{
+  "result": [
+    {
+      "name": "Test.crit",
+      "resourceType": "Encounter",
+      "attributes": [
+        {
+          "key": {
+            "system": "http://hl7.org/fhir/StructureDefinition",
+            "code": "status",
+            "display": "status"
+          },
+          "types": [
+            "code"
+          ],
+          "path": "status",
+          "cardinality": "single"
+        }
+      ]
+    }
+  ]
+}

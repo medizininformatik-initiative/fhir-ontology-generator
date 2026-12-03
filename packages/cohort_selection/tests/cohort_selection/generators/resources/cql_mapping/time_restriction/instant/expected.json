@@ -1,0 +1,15 @@
+{
+  "result": [
+    {
+      "name": "Test.crit",
+      "resourceType": "Observation",
+      "timeRestriction": {
+        "path": "issued",
+        "types": [
+          "instant"
+        ],
+        "cardinality": "single"
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "structureDefinition": "http://example.org/fhir/StructureDefinition/element-polymorphic-single-type",
+  "identifier": "test.crit.attr",
+  "expression": "Observation.value"
+}

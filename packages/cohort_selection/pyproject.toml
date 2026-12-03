@@ -25,6 +25,7 @@ test = [
     "pytest==9.1.1",
     "pytest-env==1.7.0",
     "pytest-docker==3.2.5",
+    "pytest-cov==7.1.0",
     "ijson==3.5.1"
 ]
 
@@ -33,6 +34,9 @@ packages = ["src/dataportal_generator"]
 include = [
     "src/dataportal_generator/**/resources/**" # Include all resource files
 ]
+
+[tool.pytest.ini_options]
+addopts = ["--import-mode=importlib"]
 
 [tool.pytest_env]
 MII_CDS_TEST_DATA_VERSION = "v2026.0.0-rc.1"

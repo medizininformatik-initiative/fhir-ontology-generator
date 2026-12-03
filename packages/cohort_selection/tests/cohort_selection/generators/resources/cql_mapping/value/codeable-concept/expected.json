@@ -1,0 +1,15 @@
+{
+  "result": [
+    {
+      "name": "Test.crit",
+      "resourceType": "Condition",
+      "value": {
+        "path": "severity",
+        "types": [
+          "CodeableConcept"
+        ],
+        "cardinality": "single"
+      }
+    }
+  ]
+}

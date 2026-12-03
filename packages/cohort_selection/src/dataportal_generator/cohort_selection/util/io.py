@@ -3,12 +3,11 @@ from collections.abc import Mapping
 from itertools import chain
 
 import cachetools
-
-from dataportal_generator.cohort_selection.model.concept_tree import ConceptTreeGroup
-from dataportal_generator.cohort_selection.model.criterion import CriterionDefinition
 from dataportal_generator.common.log.functions import get_logger
 from dataportal_generator.common.model.project import Project
 
+from dataportal_generator.cohort_selection.model.concept_tree import ConceptTreeGroup
+from dataportal_generator.cohort_selection.model.criterion import CriterionDefinition
 
 _logger = get_logger(__file__)
 

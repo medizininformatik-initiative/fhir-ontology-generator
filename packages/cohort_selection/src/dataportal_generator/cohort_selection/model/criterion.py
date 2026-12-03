@@ -1,14 +1,15 @@
 from abc import ABC
-from typing import Generic, Literal, TYPE_CHECKING, Annotated, Union
+from typing import TYPE_CHECKING, Annotated, Generic, Literal, Union
 
 if TYPE_CHECKING:
     from _typeshed import SupportsRead
 
-import yaml
-from pydantic import BaseModel, Field, model_validator, SerializeAsAny
-from typing_extensions import deprecated, Any, TypeVar
+from typing import Any
 
+import yaml
 from dataportal_generator.common.model.terminology import TermCode
+from pydantic import BaseModel, Field, SerializeAsAny, model_validator
+from typing_extensions import TypeVar, deprecated
 
 
 class Expression(BaseModel):

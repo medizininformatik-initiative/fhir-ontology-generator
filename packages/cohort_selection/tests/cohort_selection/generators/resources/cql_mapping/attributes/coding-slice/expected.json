@@ -1,0 +1,22 @@
+{
+  "result": [
+    {
+      "name": "Test.crit",
+      "resourceType": "Observation",
+      "attributes": [
+        {
+          "key": {
+            "system": "http://hl7.org/fhir/StructureDefinition",
+            "code": "loinc",
+            "display": "loinc"
+          },
+          "types": [
+            "Coding"
+          ],
+          "path": "code",
+          "cardinality": "single"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+[fhir-packages.manager]
+type = "github"
+
+[fhir-packages.manager.params]
+org = "medizininformatik-initiative"
+repo = "fhir-package-store"
+ref = "main"
+path = "package-tarballs"
+
+[terminology_source]
+base_url = "http://localhost:8080/fhir"

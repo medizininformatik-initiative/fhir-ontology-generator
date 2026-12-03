@@ -1,29 +1,41 @@
 import json
-from pathlib import Path
-
+import sys
 from itertools import groupby
+from pathlib import Path
+from typing import ClassVar
 
 from cachetools import cachedmethod
-from fhir.resources.R4B.coding import Coding
-from fhir.resources.R4B.valueset import ValueSetExpansion
-
-from dataportal_generator.cohort_selection.util.fhir import split_canonical, canonical_of
-from dataportal_generator.cohort_selection.util.io import load_criterion_definitions
-from dataportal_generator.common.exceptions.fhir import ResourceNotFoundError
+from dataportal_generator.common.error.fhir import ResourceNotFoundError
 from dataportal_generator.common.fhirpath.resolvers import FHIRPathResolver
 from dataportal_generator.common.log.functions import get_logger
 from dataportal_generator.common.model.fhir.nav_element_definition import (
     NavElementDefinition,
 )
 from dataportal_generator.common.model.project import Project
-from fhir.resources.R4B.elementdefinition import ElementDefinition, ElementDefinitionBinding
+from fhir.resources.R4B.coding import Coding
+from fhir.resources.R4B.elementdefinition import (
+    ElementDefinition,
+    ElementDefinitionBinding,
+)
+from fhir.resources.R4B.valueset import ValueSetExpansion
 
 from dataportal_generator.cohort_selection.model.concept_tree import (
+    CRITERION_IDENTIFIER_KEY,
+    CRITERION_VALUE_KEY,
     ConceptTree,
     ConceptTreeEntry,
-    ConceptTreeGroup, CRITERION_IDENTIFIER_KEY, CriterionTreeMapping, CRITERION_VALUE_KEY,
+    ConceptTreeGroup,
+    CriterionTreeMapping,
 )
-from dataportal_generator.cohort_selection.model.criterion import CriterionDefinition, CriterionAttribute, Expression
+from dataportal_generator.cohort_selection.model.criterion import (
+    CriterionAttribute,
+    CriterionDefinition,
+)
+from dataportal_generator.cohort_selection.util.fhir import (
+    canonical_of,
+    split_canonical,
+)
+from dataportal_generator.cohort_selection.util.io import load_criterion_definitions
 
 _logger = get_logger(__file__)
 
@@ -83,7 +95,7 @@ def _system_restriction(elem_def: NavElementDefinition) -> str | None:
     """
     Finds value restriction on the ``system`` element of a FHIR ``Coding``
 
-    :param elem_def: ``ElementDefintion`` of the ``system`` element
+    :param elem_def: ``ElementDefinition`` of the ``system`` element
     :return: Fixed element value if it exists, otherwise ``None``
     """
     fixed_val = elem_def.fixedUri
@@ -108,15 +120,13 @@ def _code_systems_used_in_expansion(vs_expansion: ValueSetExpansion) -> list[tup
 
 
 class CriterionConceptTreeGenerator:
-    __CS_DEFAULT_VERSION_CACHE = {}
-
+    __CS_DEFAULT_VERSION_CACHE: ClassVar[dict] = {}
 
     def __init__(
-            self, project: Project, crit_def: CriterionDefinition
+            self, project: Project
     ):
         """
         :param project: Project to operate on
-        :param crit_def: Criterion definition to generate concept trees for
         """
         self.__project = project
         self.__package_manager = project.package_manager
@@ -125,12 +135,8 @@ class CriterionConceptTreeGenerator:
         self.__tree_dir = project.output.cohort_selection.mkdirs("concept_trees", "trees")
         self.__tree_group_uuids = {fp.stem for fp in self.__tree_dir.iterdir() if fp.is_file() and fp.suffix == ".json"}
 
-        self.__crit_def = crit_def
-        url = crit_def.definition_source.structure_definition
-        if struct_def := self.__package_manager.find_struct_def(url):
-            self.__struct_def = struct_def
-        else:
-            raise ConceptTreeGenerationError(f"Structure definition '{url}' of criterion '{crit_def.name}' not found")
+        self.__crit_def = None
+        self.__struct_def = None
 
     def _tree_group_exists(self, identifier: str) -> bool:
         return ConceptTreeGroup.uuid_of(identifier) in self.__tree_group_uuids
@@ -211,6 +217,7 @@ class CriterionConceptTreeGenerator:
         binding = None
         system = None
         code = None
+        version = None
         if fixed_val := elem_def.fixedCoding:
             # If a fixed value is present we can return immediately since no deviation from it is allowed
             if not fixed_val.system or not fixed_val.code:
@@ -221,6 +228,7 @@ class CriterionConceptTreeGenerator:
         if fixed_val:
             system = fixed_val.system
             code = fixed_val.code
+            version = fixed_val.version
         # Further fixed code determination
         if not code and (code_elem_def := elem_def.child("code")):
             match self._code_restriction(code_elem_def):
@@ -237,12 +245,15 @@ class CriterionConceptTreeGenerator:
         if (b := elem_def.binding) and b.valueSet: # and (b.strength in _CONSTRAINING_BINDING_STRENGTHS):
             binding = b
             if not system and code:
-                systems = {canonical.split("|", 1)[0] for canonical in
-                           self._get_composing_code_system_canonicals(b.valueSet)}
-                if len(systems) == 1:
-                    system = next(iter(systems))
+                canonicals = self._get_composing_code_system_canonicals(b.valueSet)
+                if len(canonicals) == 1:
+                    system, _, version = next(iter(canonicals)).partition("|")
+                    version = version if len(version) > 0 else None  # Fallback to None instead of empty string
+        # Further fixed version determination
+        if not version and (version_elem_def := elem_def.child("version")):
+            version = version_elem_def.fixedString or version_elem_def.patternString
         # Check external data type definitions if necessary
-        coding = Coding(system=system, code=code)
+        coding = Coding(system=system, code=code, version=version)
         if not system or not code:
             type_info = elem_def.type_info_for("Coding")
             if type_info and (def_refs := type_info.profile):
@@ -436,8 +447,18 @@ class CriterionConceptTreeGenerator:
         :param expr: FHIRPath expression pointing to the target element
         :return: List of concept tree identifiers
         """
-        if not (result := self.__fp_resolver.resolve_leaf(self.__struct_def, expr)):
-            raise ConceptTreeGenerationError(f"Expression '{expr}' could not be resolved in '{self.__struct_def.url}'")
+        result = None
+        try:
+            result = self.__fp_resolver.resolve_leaf(self.__struct_def, expr)
+        finally:
+            if not result:
+                x = ConceptTreeGenerationError(
+                    f"Expression '{expr}' could not be resolved in '{self.__struct_def.url}'"
+                )
+                if cause := sys.exception():
+                    raise x from cause
+                else:
+                    raise x
         struct_def, elem_def = result
         type_codes = {t.code for t in elem_def.type or []}
         if len(type_codes) != 1 or not type_codes <= _CODED_TYPES:
@@ -484,32 +505,56 @@ class CriterionConceptTreeGenerator:
         )
 
 
-    def generate(self) -> _AttributeTreeMapping:
-        crit_def = self.__crit_def
-        _logger.debug(f"Generating concept trees for criterion identifier of criterion '%s'", self.__crit_def.name)
-        crit_ident_trees = self._generate_for_crit_identifier() # Criterion identifier
+    def generate(self, crit_def: CriterionDefinition) -> _AttributeTreeMapping:
+        self.__crit_def = crit_def
+        _logger.debug(
+            "Generating concept trees for criterion identifier of criterion '%s'",
+            self.__crit_def.name,
+        )
+        url = crit_def.definition_source.structure_definition
+        if struct_def := self.__package_manager.find_struct_def(url):
+            self.__struct_def = struct_def
+        else:
+            raise ConceptTreeGenerationError(
+                f"Structure definition '{url}' of criterion '{crit_def.name}' not found"
+            )
+        crit_ident_trees = self._generate_for_crit_identifier()  # Criterion identifier
         if not crit_ident_trees:
-            raise ConceptTreeGenerationError(f"Failed determine concept trees for identifier of criterion "
-                                             f"'{self.__crit_def.name}'")
+            raise ConceptTreeGenerationError(
+                f"Failed determine concept trees for identifier of criterion "
+                f"'{self.__crit_def.name}'"
+            )
         attr_mapping = {CRITERION_IDENTIFIER_KEY: crit_ident_trees}
-        if (crit_value := self.__crit_def.value) and crit_value.type == "concept": # Criterion value
-            _logger.debug(f"Generating concept trees for criterion value of criterion '%s'", self.__crit_def.name)
+        if (
+            crit_value := self.__crit_def.value
+        ) and crit_value.type == "concept":  # Criterion value
+            _logger.debug(
+                "Generating concept trees for criterion value of criterion '%s'",
+                self.__crit_def.name,
+            )
             crit_value_trees = self._generate_for_implicit_definition(
                 _fixed_concept_tree_identifier(self.__crit_def, CRITERION_VALUE_KEY),
-                crit_value.definition.expression
+                crit_value.definition.expression,
             )
             if not crit_value_trees:
-                raise ConceptTreeGenerationError(f"Failed determine concept trees for value of criterion "
-                                                 f"'{self.__crit_def.name}'")
+                raise ConceptTreeGenerationError(
+                    f"Failed determine concept trees for value of criterion "
+                    f"'{self.__crit_def.name}'"
+                )
             attr_mapping[CRITERION_VALUE_KEY] = crit_value_trees
-        for attribute in self.__crit_def.attributes: # Criterion attributes
+        for attribute in self.__crit_def.attributes:  # Criterion attributes
             if attribute.type == "concept":
-                _logger.debug("Generating concept trees for criterion attribute '%s' of criterion '%s'",
-                              attribute.name, self.__crit_def.name)
+                _logger.debug(
+                    "Generating concept trees for criterion attribute '%s' of criterion '%s'",
+                    attribute.name,
+                    self.__crit_def.name,
+                )
                 attr_trees = self._generate_for_crit_attribute(attribute)
                 if not attr_trees:
-                    raise ConceptTreeGenerationError(f"Failed to determine concept trees for attribute "
-                                                     f"'{attribute.name}' of criterion '{self.__crit_def.name}'")
+                    raise ConceptTreeGenerationError(
+                        f"Failed to determine concept trees for attribute "
+                        f"'{attribute.name}' of criterion '{self.__crit_def.name}'"
+                    )
                 attr_mapping[attribute.name] = attr_trees
         return attr_mapping
 
@@ -549,7 +594,7 @@ def generate_concept_trees(project: Project, remove_unused: bool = True, modules
                 mapping[module] = mod_mapping
                 for crit_def in crit_defs:
                     _logger.info(f"Generating concept trees for criterion '{crit_def.name}'")
-                    mod_mapping[crit_def.name] = CriterionConceptTreeGenerator(project, crit_def).generate()
+                    mod_mapping[crit_def.name] = CriterionConceptTreeGenerator(project).generate(crit_def)
         with (project.output.cohort_selection.mkdirs("concept_trees") / "criterion_mapping.json").open(mode="w",
                                                                                                        encoding="utf-8") as fd:
             json.dump(mapping, fd, indent=4)
@@ -557,5 +602,5 @@ def generate_concept_trees(project: Project, remove_unused: bool = True, modules
             _remove_unused_tree_sets(project.output.cohort_selection / "concept_trees" / "trees", mapping)
         return mapping
     except Exception as x:
-        _logger.error(f"Failed to generate concept trees", exc_info=True)
+        _logger.error("Failed to generate concept trees", exc_info=True)
         raise ConceptTreeGenerationError("Failed to generate concept trees") from x

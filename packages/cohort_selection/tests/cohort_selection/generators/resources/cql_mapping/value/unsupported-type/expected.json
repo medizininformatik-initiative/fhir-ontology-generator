@@ -1,0 +1,6 @@
+{
+  "error": {
+    "type": "UnsupportedTypingException",
+    "message": "has no overlap with the expected type range"
+  }
+}

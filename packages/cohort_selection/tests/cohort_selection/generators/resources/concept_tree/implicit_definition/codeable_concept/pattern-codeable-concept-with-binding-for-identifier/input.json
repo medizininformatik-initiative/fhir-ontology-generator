@@ -1,0 +1,5 @@
+{
+  "structureDefinition": "http://example.org/fhir/StructureDefinition/codeable_concept-pattern-codeable-concept-with-binding-for-identifier",
+  "identifier": "test.crit.$identifier",
+  "expression": "Observation.code"
+}
