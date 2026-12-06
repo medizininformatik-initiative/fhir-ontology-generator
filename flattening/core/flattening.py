@@ -1061,7 +1061,7 @@ class FlatteningLookupGenerator:
             ]
 
             clean_kwargs = {k: v for k, v in kwargs.items() if k != "type"}
-            lookup = {element_id: flat_element}
+            lookup = {}
             for slice_id in list_of_children_slices:
                 lookup.update(
                     self._flatten_element(
@@ -1072,6 +1072,10 @@ class FlatteningLookupGenerator:
                         **clean_kwargs,
                     )
                 )
+                flat_element.children.append(slice_id)
+                
+            lookup.update({element_id: flat_element})
+
 
         else:
 
@@ -1679,6 +1683,7 @@ class FlatteningLookupGenerator:
             "resourceType": "StructureDefinition",
             "kind": "resource",
             "status": "active",
+            "url": "https://www.medizininformatik-initiative.de/fhir/core/modul-fall/StructureDefinition/KontaktGesundheitseinrichtung",
         }
         lookup_file: List[FlatteningLookup] = []
 
