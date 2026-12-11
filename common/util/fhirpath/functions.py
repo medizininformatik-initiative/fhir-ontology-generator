@@ -608,22 +608,22 @@ def _element_data_to_fhirpath_filter(key: str = "$this", data: Any = None) -> Li
                     else:
                         exprs.append(f"{key}.exists({' and '.join(sub_exprs)})")
         case list():
-            sub_exprs = [
-                e for v in data for e in _element_data_to_fhirpath_filter(data=v)
-            ]
-            match len(sub_exprs):
+            item_exprs = []
+            for v in data:
+                parts = _element_data_to_fhirpath_filter(data=v)
+                if parts:
+                    item_exprs.append(" and ".join(parts))
+            match len(item_exprs):
                 case 0:
                     pass
                 case 1:
-                    expr = sub_exprs[0]
+                    expr = item_exprs[0]
                     exprs.append(f"{key}.exists({expr})" if key != "$this" else expr)
                 case _:
-                    clause = (
-                        [f"{key}.exists({' and '.join(sub_exprs)})"]
-                        if key != "$this"
-                        else sub_exprs
+                    exprs.extend(
+                        f"{key}.exists({item_expr})" if key != "$this" else item_expr
+                        for item_expr in item_exprs
                     )
-                    exprs.extend(clause)
         case _:
             # TODO: Add handling for other simple FHIR data types
             exprs.append(f"{key} = '{str(data)}'")
