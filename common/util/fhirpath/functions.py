@@ -842,7 +842,7 @@ def fhirpath_filter_from_value_discriminated_elem_def(
                 binding_expr = _filter_from_binding(
                     elem_def, "$this" if discr_path else elem_def.rel_path, client
                 )
-                if discr_value.strength == "required":
+                if discr_value.strength == "required" and binding_expr is not None:
                     exprs.append(binding_expr)
         else:
             exprs.extend(
