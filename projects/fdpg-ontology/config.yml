@@ -12,4 +12,4 @@ http:
   retries: null
   backoff_factor: 1
 terminology:
-  use_release: "v4.0.0"
+  use_release: "v4.0.0-bzkf-op-2"
